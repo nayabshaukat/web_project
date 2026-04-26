@@ -1,0 +1,191 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIREBASE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy:
+     * This ruleset enforces a strict user-ownership model for private data (Profiles, Carts, Orders, Wishlists)
+     * and a public-read/admin-write model for the catalog (Products, Categories, Coupons).
+     *
+     * Data Structure:
+     * - User-specific data is nested under /users/{userId}/...
+     * - Catalog data (Products, Categories, Coupons) is stored in top-level collections.
+     * - Roles are managed via a dedicated /admins/ collection.
+     *
+     * Key Security Decisions:
+     * - Denormalization: The 'userId' is denormalized into OrderItems and Reviews to allow for 
+     *   Authorization Independence, avoiding expensive get() calls.
+     * - Administrative Access: A specific check against the /admins collection allows 
+     *   privileged updates (e.g., changing order status).
+     * - Prototyping Mode: Rules enforce 'who' can access data and relational integrity, 
+     *   but do not validate the specific shape or type of content fields to allow for rapid iteration.
+     *
+     * Structural Segregation:
+     * - Private user data is kept separate from public catalog data to prevent accidental disclosure.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /**
+     * Checks if the user is the owner of an existing document.
+     * Used for update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that a field is not being changed during an update.
+     */
+    function isUnchanged(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Stores private user profile information.
+     * @path /users/{userId}/profile
+     * @allow Authenticated user matching the {userId} (get, list, create, update)
+     * @deny Any user accessing a profile not matching their own UID.
+     * @principle Restricts access to a user's own data tree and enforces path consistency.
+     */
+    match /users/{userId}/profile {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && isUnchanged('id');
+      allow delete: if false; // Profiles typically managed via system lifecycle
+    }
+
+    /**
+     * @description Publicly accessible product categories.
+     * @path /categories/{categoryId}
+     * @allow Anyone (get, list); Administrators (create, update, delete)
+     * @deny Non-admin users attempting to modify category data.
+     * @principle Public read with role-based write access.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Publicly accessible product details.
+     * @path /products/{productId}
+     * @allow Anyone (get, list); Administrators (create, update, delete)
+     * @deny Non-admin users attempting to modify product data.
+     * @principle Public read with role-based write access.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description User-specific shopping cart items.
+     * @path /users/{userId}/cartItems/{cartItemId}
+     * @allow Authenticated user matching {userId} (all operations)
+     * @deny Accessing another user's cart or mismatching the userId field.
+     * @principle Enforces document ownership for writes and reads.
+     */
+    match /users/{userId}/cartItems/{cartItemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description User-specific order records.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow Owner (get, list, create); Owner or Admin (update)
+     * @deny Mismatched ownership or unauthorized updates.
+     * @principle Combines ownership for creation with shared update access for admins.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if (isExistingOwner(userId) || isAdmin()) && isUnchanged('userId');
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Items associated with a specific user's order.
+     * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
+     * @allow Owner of the parent order (get, list, create)
+     * @deny Accessing items of an order not owned by the user.
+     * @principle Path-based ownership coupled with relational field validation.
+     */
+    match /users/{userId}/orders/{orderId}/orderItems/{orderItemId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description User-specific wishlist items.
+     * @path /users/{userId}/wishlistItems/{wishlistItemId}
+     * @allow Owner (all operations)
+     * @deny Accessing another user's wishlist.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId}/wishlistItems/{wishlistItemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Product-specific user reviews.
+     * @path /products/{productId}/reviews/{reviewId}
+     * @allow Anyone (get, list); Author (create, update, delete)
+     * @deny Users writing reviews as others or modifying reviews they didn't write.
+     * @principle Public read with owner-only writes.
+     */
+    match /products/{productId}/reviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.productId == productId;
+      allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId') && isUnchanged('productId');
+      allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
+    }
+
+    /**
+     * @description Globally available coupons.
+     * @path /coupons/{couponId}
+     * @allow Anyone (get, list); Administrators (create, update, delete)
+     * @deny Non-admin users attempting to modify coupon configurations.
+     * @principle Publicly readable configurations with restricted management.
+     */
+    match /coupons/{couponId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Stores administrator UIDs.
+     * @path /admins/{adminId}
+     * @allow Existing Admins (get, list, create, update, delete)
+     * @deny Public access or non-admin modification.
+     * @principle Bootstrap-dependent role-based access control.
+     */
+    match /admins/{adminId} {
+      allow get, list, create, update, delete: if isAdmin();
+    }
+  }
+}

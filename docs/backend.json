@@ -1,0 +1,805 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores additional user information beyond basic authentication details managed by an external authentication system like Supabase Auth. This includes personal details, address, and preferences.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity. This ID typically links directly to the external authentication system's user ID."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL to the user's avatar image, typically stored in Supabase Storage.",
+          "format": "uri"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The user's contact phone number."
+        },
+        "addressLine1": {
+          "type": "string",
+          "description": "The first line of the user's primary shipping or billing address."
+        },
+        "addressLine2": {
+          "type": "string",
+          "description": "The second line of the user's primary shipping or billing address (optional)."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city component of the user's primary address."
+        },
+        "state": {
+          "type": "string",
+          "description": "The state or province component of the user's primary address."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "The postal or ZIP code component of the user's primary address."
+        },
+        "country": {
+          "type": "string",
+          "description": "The country component of the user's primary address."
+        },
+        "isMarketingSubscribed": {
+          "type": "boolean",
+          "description": "Indicates if the user has subscribed to marketing emails or notifications."
+        },
+        "recentlyViewedProductIds": {
+          "type": "array",
+          "description": "An ordered list of product IDs representing the user's recently viewed products, for recommendation purposes. (Relationship: UserProfile N:N Product)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "fullName",
+        "phone",
+        "addressLine1",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "isMarketingSubscribed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Defines product categories for organization, browsing, and filtering, such as 'Jewelry' or 'Makeup'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category (e.g., 'Necklaces', 'Eyeshadows')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image representing the category, stored in Supabase Storage.",
+          "format": "uri"
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly, unique identifier for the category, derived from its name."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the category was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the category was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl",
+        "slug",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a single product available for sale in the store, including details like price, stock, and images, belonging to a specific category.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The current selling price of the product."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category the product belongs to. (Relationship: Category 1:N Product)"
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "The current quantity of the product available in stock."
+        },
+        "mainImageUrl": {
+          "type": "string",
+          "description": "URL to the primary image of the product, stored in Supabase Storage.",
+          "format": "uri"
+        },
+        "additionalImageUrls": {
+          "type": "array",
+          "description": "An array of URLs to additional images of the product, stored in Supabase Storage.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock Keeping Unit (SKU), a unique identifier for a product variant."
+        },
+        "weight": {
+          "type": "number",
+          "description": "The weight of the product, potentially used for shipping calculations (optional)."
+        },
+        "dimensions": {
+          "type": "string",
+          "description": "Physical dimensions of the product (e.g., 'LxWxH') (optional)."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Flag indicating if the product should be featured (e.g., on homepage, trending lists)."
+        },
+        "averageRating": {
+          "type": "number",
+          "description": "The average rating received by the product, derived from reviews (optional)."
+        },
+        "reviewCount": {
+          "type": "number",
+          "description": "The total number of reviews for the product, derived from reviews (optional)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the product was added to the inventory.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the product information was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "categoryId",
+        "stockQuantity",
+        "mainImageUrl",
+        "sku",
+        "isFeatured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CartItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CartItem",
+      "type": "object",
+      "description": "Represents a single product item added by a user to their shopping cart, including the quantity and price at the time of addition.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CartItem entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this cart item. (Relationship: UserProfile 1:N CartItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product added to the cart. (Relationship: Product 1:N CartItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product in the cart."
+        },
+        "priceAtAddition": {
+          "type": "number",
+          "description": "The price of the product at the moment it was added to the cart."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the cart item was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the cart item was last updated (e.g., quantity changed).",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productId",
+        "quantity",
+        "priceAtAddition",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a completed or pending customer order, capturing details like total amount, shipping information, and payment method.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who placed the order. (Relationship: UserProfile 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "The date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount of the order, including shipping and discounts."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the order (e.g., 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled')."
+        },
+        "shippingAddressLine1": {
+          "type": "string",
+          "description": "The first line of the shipping address for the order."
+        },
+        "shippingAddressLine2": {
+          "type": "string",
+          "description": "The second line of the shipping address for the order (optional)."
+        },
+        "shippingCity": {
+          "type": "string",
+          "description": "The city component of the shipping address."
+        },
+        "shippingState": {
+          "type": "string",
+          "description": "The state or province component of the shipping address."
+        },
+        "shippingPostalCode": {
+          "type": "string",
+          "description": "The postal or ZIP code component of the shipping address."
+        },
+        "shippingCountry": {
+          "type": "string",
+          "description": "The country component of the shipping address."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The payment method used for the order (e.g., 'Cash on Delivery', 'Demo Payment Gateway')."
+        },
+        "couponId": {
+          "type": "string",
+          "description": "Reference to the Coupon applied to this order, if any. (Relationship: Coupon 1:N Order)"
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "The total discount amount applied to the order."
+        },
+        "shippingCost": {
+          "type": "number",
+          "description": "The cost of shipping for the order."
+        },
+        "invoiceUrl": {
+          "type": "string",
+          "description": "URL to the downloadable invoice PDF for this order, stored in Supabase Storage (optional, generated post-order).",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the order record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the order record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "status",
+        "shippingAddressLine1",
+        "shippingCity",
+        "shippingState",
+        "shippingPostalCode",
+        "shippingCountry",
+        "paymentMethod",
+        "discountAmount",
+        "shippingCost",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents a single product item that is part of a specific order, capturing its quantity and price at the time of purchase.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OrderItem entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product that was ordered. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product ordered."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The price of one unit of the product at the time the order was placed."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "The total price for this specific order item (quantity * unitPrice)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the order item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the order item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "unitPrice",
+        "subtotal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WishlistItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WishlistItem",
+      "type": "object",
+      "description": "Represents a product that a user has saved to their wishlist for future reference or purchase.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WishlistItem entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this wishlist item. (Relationship: UserProfile 1:N WishlistItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product added to the wishlist. (Relationship: Product 1:N WishlistItem)"
+        },
+        "addedDate": {
+          "type": "string",
+          "description": "The date and time when the product was added to the wishlist.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the wishlist item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the wishlist item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productId",
+        "addedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Stores user-generated reviews and star ratings for products, enabling feedback and product evaluation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Review entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who wrote the review. (Relationship: UserProfile 1:N Review)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product being reviewed. (Relationship: Product 1:N Review)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The star rating given to the product (e.g., from 1 to 5)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The text content of the review."
+        },
+        "reviewDate": {
+          "type": "string",
+          "description": "The date and time when the review was submitted.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the review record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the review record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productId",
+        "rating",
+        "comment",
+        "reviewDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Coupon": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Coupon",
+      "type": "object",
+      "description": "Represents a discount coupon that customers can apply to their orders, specifying its code, value, and validity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Coupon entity."
+        },
+        "code": {
+          "type": "string",
+          "description": "The unique code that users enter to apply the coupon (e.g., 'SUMMER20')."
+        },
+        "discountType": {
+          "type": "string",
+          "description": "The type of discount offered ('percentage' or 'fixed_amount')."
+        },
+        "discountValue": {
+          "type": "number",
+          "description": "The value of the discount (e.g., 20 for 20% or 15.00 for $15 off)."
+        },
+        "minimumOrderAmount": {
+          "type": "number",
+          "description": "The minimum order total required for the coupon to be applicable (optional)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Flag indicating if the coupon is currently active and can be used."
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "The date and time when the coupon expires and can no longer be used.",
+          "format": "date-time"
+        },
+        "usageLimit": {
+          "type": "number",
+          "description": "The maximum number of times this coupon can be used across all orders."
+        },
+        "usedCount": {
+          "type": "number",
+          "description": "The current number of times this coupon has been used."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the coupon record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the coupon record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "discountType",
+        "discountValue",
+        "isActive",
+        "expiryDate",
+        "usageLimit",
+        "usedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents a user who has administrative privileges within the application. This table explicitly marks a UserProfile as an administrator.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Admin entity. This ID is also a foreign key referencing the UserProfile.id, establishing a 1:1 relationship with a user profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the admin record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the admin record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/profile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores private user profile information. Access is restricted to the owner matching `request.auth.uid`. The document ID (userId) matches `UserProfile.id`."
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Publicly accessible product categories for browsing. Read access is global. Create, update, and delete operations are restricted to administrators.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for a product category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Publicly accessible product details. Read access is global. Create, update, and delete operations are restricted to administrators.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for a product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cartItems/{cartItemId}",
+        "definition": {
+          "entityName": "CartItem",
+          "schema": {
+            "$ref": "#/backend/entities/CartItem"
+          },
+          "description": "User-specific shopping cart items. Access (read, create, update, delete) is restricted to the owner, where `request.auth.uid` matches `userId` from the path and `resource.data.userId`.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the cart item."
+            },
+            {
+              "name": "cartItemId",
+              "description": "The unique identifier for a specific item in the user's cart."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "User-specific order records. Access (read, create, update, delete) is restricted to the owner, where `request.auth.uid` matches `userId` from the path and `resource.data.userId`. Status updates by admin are allowed.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who placed the order."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier for a specific order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Items associated with a specific user's order. Access is restricted to the user who owns the parent order. This document includes a denormalized 'userId' field matching the parent order's owner for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who placed the parent order."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the parent order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique identifier for a specific item within the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/wishlistItems/{wishlistItemId}",
+        "definition": {
+          "entityName": "WishlistItem",
+          "schema": {
+            "$ref": "#/backend/entities/WishlistItem"
+          },
+          "description": "User-specific wishlist items. Access (read, create, update, delete) is restricted to the owner, where `request.auth.uid` matches `userId` from the path and `resource.data.userId`.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the wishlist item."
+            },
+            {
+              "name": "wishlistItemId",
+              "description": "The unique identifier for a specific item in the user's wishlist."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Product-specific user reviews. Read access is public. Create operations require authentication, and the `userId` in the review must match `request.auth.uid`. Update and delete operations are restricted to the owner (`resource.data.userId == request.auth.uid`).",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for the product being reviewed."
+            },
+            {
+              "name": "reviewId",
+              "description": "The unique identifier for a specific review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/coupons/{couponId}",
+        "definition": {
+          "entityName": "Coupon",
+          "schema": {
+            "$ref": "#/backend/entities/Coupon"
+          },
+          "description": "Globally available coupons. Read access is public for active coupons. Create, update, and delete operations are restricted to administrators.",
+          "params": [
+            {
+              "name": "couponId",
+              "description": "The unique identifier for a coupon."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admins/{adminId}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "Stores a list of user IDs who have administrative privileges. Used for role-based access control (DBAC) by checking for existence of `request.auth.uid` in this collection. Management of this collection itself is typically restricted to existing admins or system processes.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier (user ID) of an administrator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure is designed following the core principles of Authorization Independence, Structural Segregation, and consistent Access Modeling to ensure security, scalability, and debuggability. All user-specific data is organized under a `/users/{userId}` path, leveraging path-based ownership for secure `list` and `get` operations. Publicly accessible catalog data like products and categories are housed in top-level collections, while administrative roles are managed via a dedicated `/admins` collection for robust Role-Based Access Control (DBAC).\n\n**Authorization Independence:** This is achieved primarily through denormalization. For subcollections like `orderItems`, whose access might inherently depend on a parent `Order`'s `userId`, the `userId` from the parent is denormalized and stored directly within each `orderItem` document. This eliminates the need for expensive and complex `get()` calls in security rules, allowing rules to operate atomically on the current document (`resource.data.userId == request.auth.uid`). Similarly, `cartItems`, `wishlistItems`, and `reviews` inherently contain `userId` or are placed in user-owned paths, ensuring direct ownership checks.\n\n**Support for QAPs (Queries Are Not Filters):**\n1.  **User-Owned Data (`/users/{userId}/...`):** Collections such as `/users/{userId}/profile`, `/users/{userId}/cartItems`, `/users/{userId}/orders`, `/users/{userId}/wishlistItems`, and the nested `/users/{userId}/orders/{orderId}/orderItems` all use the `userId` wildcard in their path. Security rules can simply enforce `request.auth.uid == userId` (from the path) for `list`, `read`, `create`, `update`, and `delete` operations. This inherently filters results to only show the currently authenticated user's data, satisfying QAPs.\n2.  **Public/Global Data (`/categories`, `/products`, `/coupons`):** These collections are designed for public `list` and `read` access. Security rules will permit `read: if true;` for public visibility, or `read: if resource.data.isActive == true;` for filtering coupons. Write operations are restricted to authenticated administrators, whose role is verified by checking for their UID's existence in the `/admins` collection (`exists(/databases/$(database)/documents/admins/$(request.auth.uid))`).\n3.  **Product Reviews (`/products/{productId}/reviews`):** Reviews are publicly readable (`list`, `read: if true;`), allowing users to view all reviews for a product without extra filtering. Write operations (create, update, delete) are restricted to the review's `userId` (`request.auth.uid == resource.data.userId`), upholding ownership while supporting QAPs for public display.\n\n**Structural Segregation:** Data with different security postures is kept in separate collections. For example, `products` are publicly readable, while `userProfiles` are private. This simplifies security rules by applying broad permissions to entire collections, reducing the need for complex, condition-heavy rules within a single collection."
+  }
+}
