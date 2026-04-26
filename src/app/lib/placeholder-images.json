@@ -1,59 +1,70 @@
-
 {
   "placeholderImages": [
     {
-      "id": "hero-tech",
-      "description": "Premium tech gadget hero image",
-      "imageUrl": "https://picsum.photos/seed/tech-hero/1200/600",
-      "imageHint": "laptop technology"
+      "id": "hero-jewelry",
+      "description": "Luxurious jewelry set on silk background",
+      "imageUrl": "https://picsum.photos/seed/jewelry-hero/1200/600",
+      "imageHint": "luxury jewelry"
     },
     {
-      "id": "product-laptop",
-      "description": "High-end sleek laptop",
-      "imageUrl": "https://picsum.photos/seed/laptop/600/600",
-      "imageHint": "laptop computer"
+      "id": "product-necklace",
+      "description": "Diamond necklace close up",
+      "imageUrl": "https://picsum.photos/seed/necklace/600/600",
+      "imageHint": "diamond necklace"
     },
     {
-      "id": "product-headphones",
-      "description": "Noise cancelling wireless headphones",
-      "imageUrl": "https://picsum.photos/seed/headphones/600/600",
-      "imageHint": "headphones audio"
+      "id": "product-lipstick",
+      "description": "Red lipstick luxury packaging",
+      "imageUrl": "https://picsum.photos/seed/lipstick/600/600",
+      "imageHint": "lipstick makeup"
     },
     {
-      "id": "product-watch",
-      "description": "Modern minimalist smartwatch",
-      "imageUrl": "https://picsum.photos/seed/watch/600/600",
-      "imageHint": "smartwatch clock"
+      "id": "product-earrings",
+      "description": "Pearl drop earrings",
+      "imageUrl": "https://picsum.photos/seed/earrings/600/600",
+      "imageHint": "pearl earrings"
     },
     {
-      "id": "product-phone",
-      "description": "Latest flagship smartphone",
-      "imageUrl": "https://picsum.photos/seed/phone/600/600",
-      "imageHint": "smartphone mobile"
+      "id": "product-foundation",
+      "description": "Liquid foundation bottle",
+      "imageUrl": "https://picsum.photos/seed/foundation/600/600",
+      "imageHint": "foundation makeup"
     },
     {
-      "id": "product-camera",
-      "description": "Professional mirrorless camera",
-      "imageUrl": "https://picsum.photos/seed/camera/600/600",
-      "imageHint": "camera photography"
+      "id": "product-ring",
+      "description": "Gemstone ring on finger",
+      "imageUrl": "https://picsum.photos/seed/ring/600/600",
+      "imageHint": "gemstone ring"
     },
     {
-      "id": "product-keyboard",
-      "description": "Mechanical wireless keyboard",
-      "imageUrl": "https://picsum.photos/seed/keyboard/600/600",
-      "imageHint": "keyboard peripheral"
+      "id": "product-palette",
+      "description": "Eyeshadow palette open",
+      "imageUrl": "https://picsum.photos/seed/palette/600/600",
+      "imageHint": "eyeshadow palette"
     },
     {
-      "id": "category-electronics",
-      "description": "Electronics category cover",
-      "imageUrl": "https://picsum.photos/seed/cat-elec/800/400",
-      "imageHint": "gadgets electronics"
+      "id": "product-bangle",
+      "description": "Gold bangle on wrist",
+      "imageUrl": "https://picsum.photos/seed/bangle/600/600",
+      "imageHint": "gold bangle"
     },
     {
-      "id": "category-accessories",
-      "description": "Accessories category cover",
-      "imageUrl": "https://picsum.photos/seed/cat-acc/800/400",
-      "imageHint": "watch accessories"
+      "id": "product-serum",
+      "description": "Skincare serum bottle",
+      "imageUrl": "https://picsum.photos/seed/serum/600/600",
+      "imageHint": "skincare serum"
+    },
+    {
+      "id": "category-jewelry",
+      "description": "Fine jewelry selection",
+      "imageUrl": "https://picsum.photos/seed/cat-jewel/800/400",
+      "imageHint": "gold jewelry"
+    },
+    {
+      "id": "category-makeup",
+      "description": "Professional makeup products",
+      "imageUrl": "https://picsum.photos/seed/cat-makeup/800/400",
+      "imageHint": "makeup cosmetics"
     }
   ]
 }

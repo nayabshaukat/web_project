@@ -1,106 +1,105 @@
-
 import { Product } from '@/context/cart-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-export const CATEGORIES = ["Electronics", "Accessories", "Footwear", "Appliances", "Fitness"];
+export const CATEGORIES = ["Jewelry", "Makeup", "Skincare", "Fragrance"];
 
 const getImage = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageUrl || `https://picsum.photos/seed/${id}/600/600`;
 
 export const PRODUCTS: Product[] = [
   {
     id: 'prod1',
-    name: 'AuraBook Pro',
-    description: 'Ultra-thin sleek laptop with amazing retina display and long-lasting battery life.',
-    price: 1299.99,
-    category: 'Electronics',
-    imageUrl: getImage('product-laptop'),
-    stock: 15,
-    rating: 4.8,
-    tags: ['laptop', 'work', 'premium']
+    name: 'Celestial Diamond Necklace',
+    description: 'A breathtaking 18k white gold necklace featuring a 2-carat ethically sourced brilliant-cut diamond.',
+    price: 2499.99,
+    category: 'Jewelry',
+    imageUrl: getImage('product-necklace'),
+    stock: 5,
+    rating: 5.0,
+    tags: ['luxury', 'diamond', 'gold']
   },
   {
     id: 'prod2',
-    name: 'AuraBuds Max',
-    description: 'Experience pure sound with noise cancelling wireless headphones that last for days.',
-    price: 249.99,
-    category: 'Electronics',
-    imageUrl: getImage('product-headphones'),
-    stock: 50,
-    rating: 4.9,
-    tags: ['audio', 'wireless', 'music']
+    name: 'Velvet Matte Lipstick',
+    description: 'Long-lasting, weightless liquid lipstick with a high-pigment matte finish. Infused with rosehip oil.',
+    price: 32.00,
+    category: 'Makeup',
+    imageUrl: getImage('product-lipstick'),
+    stock: 120,
+    rating: 4.8,
+    tags: ['beauty', 'lipstick', 'matte']
   },
   {
     id: 'prod3',
-    name: 'AuraWatch Horizon',
-    description: 'The smart companion for your wrist. Track health, notifications, and more with elegance.',
-    price: 349.99,
-    category: 'Accessories',
-    imageUrl: getImage('product-watch'),
-    stock: 25,
-    rating: 4.7,
-    tags: ['watch', 'smart', 'health']
+    name: 'Pearl Drop Earrings',
+    description: 'Elegant Tahitian black pearls suspended from delicate 14k yellow gold hoops.',
+    price: 450.00,
+    category: 'Jewelry',
+    imageUrl: getImage('product-earrings'),
+    stock: 15,
+    rating: 4.9,
+    tags: ['pearl', 'classic', 'gold']
   },
   {
     id: 'prod4',
-    name: 'AuraPhone 15 Ultra',
-    description: 'The ultimate smartphone experience. Revolutionary camera and lightning fast performance.',
-    price: 999.99,
-    category: 'Electronics',
-    imageUrl: getImage('product-phone'),
-    stock: 10,
-    rating: 4.9,
-    tags: ['mobile', 'flagship', 'tech']
+    name: 'Radiance Silk Foundation',
+    description: 'A light-to-medium coverage foundation that blurs imperfections and gives a natural luminous glow.',
+    price: 58.00,
+    category: 'Makeup',
+    imageUrl: getImage('product-foundation'),
+    stock: 80,
+    rating: 4.7,
+    tags: ['glow', 'complexion', 'professional']
   },
   {
     id: 'prod5',
-    name: 'AuraCam Mirrorless',
-    description: 'Professional quality photography in a compact mirrorless design.',
-    price: 1599.99,
-    category: 'Electronics',
-    imageUrl: getImage('product-camera'),
-    stock: 8,
+    name: 'Enchanted Rose Quartz Ring',
+    description: 'Handcrafted silver ring featuring a large, polished rose quartz stone surrounded by tiny sapphires.',
+    price: 299.00,
+    category: 'Jewelry',
+    imageUrl: getImage('product-ring'),
+    stock: 10,
     rating: 4.6,
-    tags: ['photography', 'camera', 'pro']
+    tags: ['silver', 'quartz', 'handmade']
   },
   {
     id: 'prod6',
-    name: 'AuraKey Mechanical',
-    description: 'Typing perfection. Fully customizable mechanical wireless keyboard with RGB.',
-    price: 129.99,
-    category: 'Accessories',
-    imageUrl: getImage('product-keyboard'),
-    stock: 100,
-    rating: 4.5,
-    tags: ['keyboard', 'pc', 'setup']
+    name: 'Midnight Bloom Palette',
+    description: '12 highly pigmented eyeshadow shades ranging from soft shimmers to deep velvety mattes.',
+    price: 65.00,
+    category: 'Makeup',
+    imageUrl: getImage('product-palette'),
+    stock: 200,
+    rating: 4.9,
+    tags: ['eyes', 'colors', 'artistry']
   },
   {
     id: 'prod7',
-    name: 'AuraStep Runners',
-    description: 'Comfortable and stylish running shoes designed for performance.',
-    price: 89.99,
-    category: 'Footwear',
-    imageUrl: 'https://picsum.photos/seed/shoes-runners/600/600',
-    stock: 45,
-    rating: 4.4,
-    tags: ['footwear', 'sports', 'style']
+    name: 'Golden Hour Bangle',
+    description: 'A solid 14k gold hammered bangle designed to catch the light from every angle.',
+    price: 899.00,
+    category: 'Jewelry',
+    imageUrl: getImage('product-bangle'),
+    stock: 12,
+    rating: 4.5,
+    tags: ['gold', 'minimalist', 'handcrafted']
   },
   {
     id: 'prod8',
-    name: 'AuraDrip Coffee',
-    description: 'Wake up to the perfect brew with our programmable drip coffee maker.',
-    price: 59.99,
-    category: 'Appliances',
-    imageUrl: 'https://picsum.photos/seed/coffee/600/600',
-    stock: 30,
-    rating: 4.3,
-    tags: ['kitchen', 'home', 'coffee']
+    name: 'Pure Essence Serum',
+    description: 'Highly concentrated Vitamin C serum with hyaluronic acid for intense hydration and brightening.',
+    price: 45.00,
+    category: 'Skincare',
+    imageUrl: getImage('product-serum'),
+    stock: 50,
+    rating: 4.8,
+    tags: ['vitamin-c', 'hydration', 'skincare']
   }
 ];
 
 export const REVIEWS = [
-  "This product changed the way I work! Highly recommend it.",
-  "Decent build quality, but the shipping was a bit slow.",
-  "Amazing value for money. The design is sleek and modern.",
-  "I've been using this for a month and it still feels brand new.",
-  "Best purchase of the year. AuraCart never disappoints!"
+  "Absolutely stunning quality. The diamond sparkles beautifully in person.",
+  "The lipstick is so creamy and doesn't dry out my lips. New favorite!",
+  "Elegant packaging and the shipping was faster than expected.",
+  "The foundation gives such a natural finish, I get compliments every time I wear it.",
+  "Love the handcrafted feel of the jewelry. Truly unique pieces."
 ];
