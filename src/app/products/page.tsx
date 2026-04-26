@@ -1,0 +1,126 @@
+
+"use client";
+
+import { useState, useMemo } from 'react';
+import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
+import { ProductCard } from '@/components/product-card';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+
+export default function ProductsPage() {
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [sort, setSort] = useState('newest');
+
+  const filteredProducts = useMemo(() => {
+    return PRODUCTS.filter(p => {
+      const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
+                            p.description.toLowerCase().includes(search.toLowerCase());
+      const matchesCategory = selectedCategory ? p.category === selectedCategory : true;
+      return matchesSearch && matchesCategory;
+    }).sort((a, b) => {
+      if (sort === 'price-asc') return a.price - b.price;
+      if (sort === 'price-desc') return b.price - a.price;
+      if (sort === 'rating') return b.rating - a.rating;
+      return 0;
+    });
+  }, [search, selectedCategory, sort]);
+
+  return (
+    <div className="container mx-auto px-4 py-12 space-y-10">
+      <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
+        <div className="space-y-2">
+          <h1 className="text-4xl font-headline font-bold">Product Catalog</h1>
+          <p className="text-muted-foreground">Browse our curated collection of high-end essentials.</p>
+        </div>
+
+        <div className="flex w-full md:w-auto items-center gap-3">
+          <div className="relative flex-1 md:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search products..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" className="gap-2">
+                <SlidersHorizontal className="w-4 h-4" /> Filters
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Filter Products</SheetTitle>
+              </SheetHeader>
+              <div className="mt-8 space-y-8">
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-sm">Category</h4>
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="all" 
+                        checked={selectedCategory === null} 
+                        onCheckedChange={() => setSelectedCategory(null)}
+                      />
+                      <Label htmlFor="all">All Categories</Label>
+                    </div>
+                    {CATEGORIES.map(cat => (
+                      <div key={cat} className="flex items-center space-x-2">
+                        <Checkbox 
+                          id={cat} 
+                          checked={selectedCategory === cat} 
+                          onCheckedChange={() => setSelectedCategory(cat)}
+                        />
+                        <Label htmlFor={cat}>{cat}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-sm">Sort By</h4>
+                  <Select value={sort} onValueChange={setSort}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select sort" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                      <SelectItem value="price-asc">Price: Low to High</SelectItem>
+                      <SelectItem value="price-desc">Price: High to Low</SelectItem>
+                      <SelectItem value="rating">Top Rated</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+
+      {filteredProducts.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {filteredProducts.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      ) : (
+        <div className="py-20 text-center space-y-4">
+          <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto text-muted-foreground">
+            <Search className="w-10 h-10" />
+          </div>
+          <h3 className="text-xl font-bold">No products found</h3>
+          <p className="text-muted-foreground max-w-xs mx-auto">Try adjusting your search or filters to find what you're looking for.</p>
+          <Button variant="outline" onClick={() => { setSearch(''); setSelectedCategory(null); }}>Clear all filters</Button>
+        </div>
+      )}
+    </div>
+  );
+}
