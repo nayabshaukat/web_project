@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -16,7 +17,8 @@ import {
   LogOut, 
   Sparkles,
   Mail,
-  Lock
+  Lock,
+  ShieldCheck
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
@@ -41,7 +43,13 @@ export default function ProfilePage() {
     return doc(db, 'users', user.uid, 'profile', user.uid);
   }, [db, user?.uid]);
 
+  const adminRef = useMemoFirebase(() => {
+    if (!user || !db) return null;
+    return doc(db, 'admins', user.uid);
+  }, [db, user?.uid]);
+
   const { data: profileData, isLoading: isProfileLoading } = useDoc(profileRef);
+  const { data: adminData } = useDoc(adminRef);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -155,6 +163,17 @@ export default function ProfilePage() {
     toast({ title: "Profile Updated", description: "Your luxury details have been saved." });
   };
 
+  const handleMakeAdmin = () => {
+    if (!user || !db) return;
+    const ref = doc(db, 'admins', user.uid);
+    setDocumentNonBlocking(ref, {
+      id: user.uid,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    toast({ title: "Admin Access Granted", description: "You can now access the Admin Command Center." });
+  };
+
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 space-y-12">
       <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
@@ -166,12 +185,20 @@ export default function ProfilePage() {
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1">
-            <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Lumina Guest'}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Lumina Guest'}</h1>
+              {adminData && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="w-3 h-3 mr-1" /> Admin</Badge>}
+            </div>
             <p className="text-muted-foreground">{user.email}</p>
             <Badge variant="secondary" className="mt-2 bg-accent/20 text-accent border-none">Lumina Member</Badge>
           </div>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
+          {!adminData && (
+            <Button variant="outline" className="rounded-xl gap-2 h-11 px-6 border-accent text-accent hover:bg-accent/10" onClick={handleMakeAdmin}>
+              <ShieldCheck className="w-4 h-4" /> Become Admin
+            </Button>
+          )}
           <Button variant="outline" className="rounded-xl gap-2 h-11 px-6 border-primary/20 hover:bg-primary/5" onClick={() => setIsEditing(!isEditing)}>
             <Settings className="w-4 h-4" /> {isEditing ? 'Cancel' : 'Edit Profile'}
           </Button>
@@ -249,7 +276,9 @@ export default function ProfilePage() {
               <h3 className="text-2xl font-headline font-bold">No Orders Yet</h3>
               <p className="text-muted-foreground max-w-xs mx-auto">Discover our collection and make your first acquisition.</p>
             </div>
-            <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Explore Boutique</Button>
+            <Link href="/products">
+              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Explore Boutique</Button>
+            </Link>
           </Card>
         </TabsContent>
 
@@ -262,7 +291,9 @@ export default function ProfilePage() {
               <h3 className="text-2xl font-headline font-bold">The Vault is Empty</h3>
               <p className="text-muted-foreground max-w-xs mx-auto">Save pieces you admire for later consideration.</p>
             </div>
-            <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Browse Gems</Button>
+            <Link href="/products">
+              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Browse Gems</Button>
+            </Link>
           </Card>
         </TabsContent>
       </Tabs>

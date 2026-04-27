@@ -1,16 +1,23 @@
+
 "use client";
 
 import Link from 'next/link';
-import { ShoppingBag, User, Search, Menu, Heart, Sparkles } from 'lucide-react';
+import { ShoppingBag, User, Search, Menu, Heart, Sparkles, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/context/cart-context';
-import { useState } from 'react';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 export function Navbar() {
   const { totalItems } = useCart();
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const adminRef = useMemoFirebase(() => user ? doc(db, 'admins', user.uid) : null, [db, user]);
+  const { data: adminData } = useDoc(adminRef);
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b">
@@ -27,8 +34,11 @@ export function Navbar() {
                 <Link href="/products" className="text-lg hover:text-accent transition-colors">All Beauty</Link>
                 <Link href="/products?category=Jewelry" className="text-lg hover:text-accent transition-colors">Jewelry</Link>
                 <Link href="/products?category=Makeup" className="text-lg hover:text-accent transition-colors">Makeup</Link>
-                <Link href="/orders" className="text-lg hover:text-accent transition-colors">My Orders</Link>
-                <Link href="/admin" className="text-lg font-medium text-primary mt-auto">Admin</Link>
+                {adminData && (
+                  <Link href="/admin" className="text-lg font-bold text-primary flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5" /> Admin Panel
+                  </Link>
+                )}
               </div>
             </SheetContent>
           </Sheet>
@@ -47,6 +57,11 @@ export function Navbar() {
           <Link href="/products?category=Jewelry" className="hover:text-primary transition-colors">Jewelry</Link>
           <Link href="/products?category=Makeup" className="hover:text-primary transition-colors">Makeup</Link>
           <Link href="/products?category=Skincare" className="hover:text-primary transition-colors">Skincare</Link>
+          {adminData && (
+            <Link href="/admin" className="text-primary font-bold flex items-center gap-1.5 hover:text-primary/80 transition-colors">
+              <ShieldCheck className="w-4 h-4" /> Admin
+            </Link>
+          )}
         </div>
 
         {/* Actions */}
