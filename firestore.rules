@@ -59,12 +59,12 @@ service cloud.firestore {
 
     /**
      * @description Stores private user profile information.
-     * @path /users/{userId}/profile
+     * @path /users/{userId}/profile/{profileId}
      * @allow Authenticated user matching the {userId} (get, list, create, update)
      * @deny Any user accessing a profile not matching their own UID.
      * @principle Restricts access to a user's own data tree and enforces path consistency.
      */
-    match /users/{userId}/profile {
+    match /users/{userId}/profile/{profileId} {
       allow get, list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isOwner(userId) && isUnchanged('id');

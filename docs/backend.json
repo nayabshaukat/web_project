@@ -73,12 +73,6 @@
         "id",
         "fullName",
         "phone",
-        "addressLine1",
-        "city",
-        "state",
-        "postalCode",
-        "country",
-        "isMarketingSubscribed",
         "createdAt",
         "updatedAt"
       ]
@@ -622,13 +616,13 @@
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/profile",
+        "path": "/users/{userId}/profile/{profileId}",
         "definition": {
           "entityName": "UserProfile",
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores private user profile information. Access is restricted to the owner matching `request.auth.uid`. The document ID (userId) matches `UserProfile.id`."
+          "description": "Stores private user profile information. Access is restricted to the owner matching `request.auth.uid`. The document ID (profileId) matches `userId` for singleton access."
         }
       },
       {
@@ -799,7 +793,6 @@
           ]
         }
       }
-    ],
-    "reasoning": "The recommended Firestore structure is designed following the core principles of Authorization Independence, Structural Segregation, and consistent Access Modeling to ensure security, scalability, and debuggability. All user-specific data is organized under a `/users/{userId}` path, leveraging path-based ownership for secure `list` and `get` operations. Publicly accessible catalog data like products and categories are housed in top-level collections, while administrative roles are managed via a dedicated `/admins` collection for robust Role-Based Access Control (DBAC).\n\n**Authorization Independence:** This is achieved primarily through denormalization. For subcollections like `orderItems`, whose access might inherently depend on a parent `Order`'s `userId`, the `userId` from the parent is denormalized and stored directly within each `orderItem` document. This eliminates the need for expensive and complex `get()` calls in security rules, allowing rules to operate atomically on the current document (`resource.data.userId == request.auth.uid`). Similarly, `cartItems`, `wishlistItems`, and `reviews` inherently contain `userId` or are placed in user-owned paths, ensuring direct ownership checks.\n\n**Support for QAPs (Queries Are Not Filters):**\n1.  **User-Owned Data (`/users/{userId}/...`):** Collections such as `/users/{userId}/profile`, `/users/{userId}/cartItems`, `/users/{userId}/orders`, `/users/{userId}/wishlistItems`, and the nested `/users/{userId}/orders/{orderId}/orderItems` all use the `userId` wildcard in their path. Security rules can simply enforce `request.auth.uid == userId` (from the path) for `list`, `read`, `create`, `update`, and `delete` operations. This inherently filters results to only show the currently authenticated user's data, satisfying QAPs.\n2.  **Public/Global Data (`/categories`, `/products`, `/coupons`):** These collections are designed for public `list` and `read` access. Security rules will permit `read: if true;` for public visibility, or `read: if resource.data.isActive == true;` for filtering coupons. Write operations are restricted to authenticated administrators, whose role is verified by checking for their UID's existence in the `/admins` collection (`exists(/databases/$(database)/documents/admins/$(request.auth.uid))`).\n3.  **Product Reviews (`/products/{productId}/reviews`):** Reviews are publicly readable (`list`, `read: if true;`), allowing users to view all reviews for a product without extra filtering. Write operations (create, update, delete) are restricted to the review's `userId` (`request.auth.uid == resource.data.userId`), upholding ownership while supporting QAPs for public display.\n\n**Structural Segregation:** Data with different security postures is kept in separate collections. For example, `products` are publicly readable, while `userProfiles` are private. This simplifies security rules by applying broad permissions to entire collections, reducing the need for complex, condition-heavy rules within a single collection."
+    ]
   }
 }
