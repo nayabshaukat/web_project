@@ -66,7 +66,7 @@ export default function AdminDashboard() {
     return (
       <div className="container mx-auto px-4 py-20 text-center flex flex-col items-center gap-4">
         <Sparkles className="w-12 h-12 animate-pulse text-accent" />
-        <p className="font-headline font-medium">Verifying credentials...</p>
+        <p className="font-headline font-medium">Verifying luxury credentials...</p>
       </div>
     );
   }
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
     setDocumentNonBlocking(docRef, editingProduct, { merge: true });
     setIsEditDialogOpen(false);
     setEditingProduct(null);
-    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated.` });
+    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated with your correct image.` });
   };
 
   const handleSeedData = () => {
@@ -98,9 +98,9 @@ export default function AdminDashboard() {
     });
 
     if (addedCount > 0) {
-      toast({ title: "Catalog Synced", description: `Added ${addedCount} missing products.` });
+      toast({ title: "Catalog Synced", description: `Added ${addedCount} missing products to your database.` });
     } else {
-      toast({ title: "Already Synced", description: "Your custom images are safe." });
+      toast({ title: "Already Synced", description: "Your custom Supabase images are safe and persistent." });
     }
   };
 
@@ -108,12 +108,12 @@ export default function AdminDashboard() {
     <div className="container mx-auto px-4 py-12 space-y-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-1">
-          <h1 className="text-4xl font-headline font-bold">Lumina Command Center</h1>
-          <p className="text-muted-foreground">Manage inventory and save your correct images from Supabase.</p>
+          <h1 className="text-4xl font-headline font-bold text-primary">Lumina Command Center</h1>
+          <p className="text-muted-foreground">Manage your jewelry and beauty collections.</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
-          <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl" onClick={handleSeedData}>
-            <RefreshCw className="w-4 h-4" /> Sync Catalog
+          <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl border-primary/20" onClick={handleSeedData}>
+            <RefreshCw className="w-4 h-4" /> Sync Missing Items
           </Button>
         </div>
       </div>
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
 
         <TabsContent value="overview" className="space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="border-none shadow-sm">
+            <Card className="border-none shadow-sm rounded-2xl">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Stock Value</CardTitle>
                 <Package className="w-4 h-4 text-accent" />
@@ -144,17 +144,17 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value="products" className="space-y-6">
-          <Card className="border-none shadow-sm">
+          <Card className="border-none shadow-sm rounded-2xl">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <CardTitle className="font-headline">Product Inventory</CardTitle>
-                <CardDescription>Edit products to update image URLs from your external storage.</CardDescription>
+                <CardTitle className="font-headline text-2xl">Product Inventory</CardTitle>
+                <CardDescription>Paste your correct Supabase URLs to update boutique visuals.</CardDescription>
               </div>
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input 
-                  placeholder="Filter items..." 
-                  className="pl-10"
+                  placeholder="Search items..." 
+                  className="pl-10 rounded-xl"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -162,7 +162,10 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent>
               {isProductsLoading ? (
-                <div className="py-20 text-center">Loading luxury inventory...</div>
+                <div className="py-20 text-center flex flex-col items-center gap-4">
+                  <Sparkles className="w-8 h-8 animate-spin text-accent" />
+                  <p>Loading luxury inventory...</p>
+                </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -189,10 +192,10 @@ export default function AdminDashboard() {
                               <span className="font-medium">{p.name}</span>
                             </div>
                           </td>
-                          <td className="py-4"><Badge variant="outline">{p.category}</Badge></td>
+                          <td className="py-4"><Badge variant="outline" className="rounded-full">{p.category}</Badge></td>
                           <td className="py-4 font-medium">${p.price.toLocaleString()}</td>
                           <td className="py-4 text-right">
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(p)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => openEditDialog(p)}>
                               <Edit className="w-4 h-4" />
                             </Button>
                           </td>
@@ -208,49 +211,53 @@ export default function AdminDashboard() {
       </Tabs>
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] rounded-[2rem]">
           <DialogHeader>
-            <DialogTitle>Edit Product Details</DialogTitle>
-            <DialogDescription>Update information or paste your Supabase image URL below.</DialogDescription>
+            <DialogTitle className="text-2xl font-headline">Edit Product Details</DialogTitle>
+            <DialogDescription>Update info or paste your Supabase image URL below.</DialogDescription>
           </DialogHeader>
           {editingProduct && (
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="edit-name" className="text-right">Name</Label>
+            <div className="grid gap-6 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="edit-name">Product Name</Label>
                 <Input 
                   id="edit-name" 
                   value={editingProduct.name} 
                   onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                  className="col-span-3" 
+                  className="rounded-xl"
                 />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="edit-image" className="text-right">Image URL</Label>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-image">Image URL (Supabase)</Label>
                 <Input 
                   id="edit-image" 
                   value={editingProduct.imageUrl || ''} 
-                  placeholder="Paste URL here..."
+                  placeholder="https://..."
                   onChange={(e) => setEditingProduct({ ...editingProduct, imageUrl: e.target.value })}
-                  className="col-span-3" 
+                  className="rounded-xl"
                 />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <div className="col-start-2 col-span-3 flex gap-4 items-center">
-                  <div className="w-24 h-24 rounded-lg overflow-hidden border bg-secondary flex-shrink-0 flex items-center justify-center">
+              <div className="flex flex-col gap-3">
+                <Label>Live Preview</Label>
+                <div className="flex gap-4 items-center bg-secondary/20 p-4 rounded-2xl">
+                  <div className="w-24 h-24 rounded-xl overflow-hidden border bg-background flex-shrink-0 flex items-center justify-center">
                     {editingProduct.imageUrl ? (
                       <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
                     ) : (
                       <ImageIcon className="w-8 h-8 text-muted-foreground" />
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground italic">Live preview of your image.</p>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">Image Preview</p>
+                    <p className="text-xs text-muted-foreground italic">Check if your Supabase URL displays correctly here.</p>
+                  </div>
                 </div>
               </div>
             </div>
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
-            <Button type="submit" onClick={handleUpdateProduct}>Save Changes</Button>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="ghost" className="rounded-xl" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+            <Button className="rounded-xl px-8" onClick={handleUpdateProduct}>Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

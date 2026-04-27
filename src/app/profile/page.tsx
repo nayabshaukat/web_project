@@ -88,7 +88,7 @@ export default function ProfilePage() {
               {authMode === 'signin' ? 'Welcome Back' : 'Join Lumina'}
             </CardTitle>
             <CardDescription className="text-primary-foreground/80">
-              {authMode === 'signin' ? 'Sign in to your account' : 'Register for access'}
+              {authMode === 'signin' ? 'Sign in to your boutique account' : 'Register for luxury access'}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-6">
@@ -101,7 +101,7 @@ export default function ProfilePage() {
                     id="email" 
                     type="email" 
                     placeholder="name@example.com" 
-                    className="pl-10"
+                    className="pl-10 rounded-xl"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -115,7 +115,7 @@ export default function ProfilePage() {
                     id="password" 
                     type="password" 
                     placeholder="••••••••" 
-                    className="pl-10"
+                    className="pl-10 rounded-xl"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -149,7 +149,7 @@ export default function ProfilePage() {
       createdAt: profileData?.createdAt || new Date().toISOString()
     }, { merge: true });
     setIsEditing(false);
-    toast({ title: "Profile Updated", description: "Your details have been saved." });
+    toast({ title: "Profile Updated", description: "Your luxury details have been saved." });
   };
 
   const handleMakeAdmin = () => {
@@ -159,7 +159,7 @@ export default function ProfilePage() {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }, { merge: true });
-    toast({ title: "Admin Access Granted", description: "You now have access to settings." });
+    toast({ title: "Admin Access Granted", description: "You now have access to save correct image URLs." });
   };
 
   return (
@@ -175,7 +175,7 @@ export default function ProfilePage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Member'}</h1>
-              {adminData && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="w-3 h-3 mr-1" /> Admin</Badge>}
+              {adminData && <Badge className="bg-accent text-accent-foreground rounded-full"><ShieldCheck className="w-3 h-3 mr-1" /> Admin</Badge>}
             </div>
             <p className="text-muted-foreground">{user.email}</p>
           </div>
@@ -196,40 +196,54 @@ export default function ProfilePage() {
 
         <TabsContent value="overview">
           <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden">
-            <CardHeader className="bg-secondary/20 p-8"><CardTitle className="font-headline text-2xl">Profile Info</CardTitle></CardHeader>
+            <CardHeader className="bg-secondary/20 p-8"><CardTitle className="font-headline text-2xl">Profile Information</CardTitle></CardHeader>
             <CardContent className="p-8 space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-3">
                   <Label className="opacity-60 uppercase text-xs font-bold">Full Name</Label>
-                  <Input value={formData.fullName} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none" onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
+                  <Input value={formData.fullName} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none px-4" onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
                 </div>
                 <div className="space-y-3">
-                  <Label className="opacity-60 uppercase text-xs font-bold">Phone</Label>
-                  <Input value={formData.phone} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                  <Label className="opacity-60 uppercase text-xs font-bold">Phone Number</Label>
+                  <Input value={formData.phone} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none px-4" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
                 </div>
                 <div className="md:col-span-2 space-y-3">
-                  <Label className="opacity-60 uppercase text-xs font-bold">Address</Label>
-                  <Input value={formData.address} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none" onChange={(e) => setFormData({...formData, address: e.target.value})} />
+                  <Label className="opacity-60 uppercase text-xs font-bold">Shipping Address</Label>
+                  <Input value={formData.address} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none px-4" onChange={(e) => setFormData({...formData, address: e.target.value})} />
                 </div>
               </div>
-              {isEditing && <Button className="rounded-xl px-12 h-12" onClick={handleUpdateProfile}>Save Changes</Button>}
+              {isEditing && <Button className="rounded-xl px-12 h-12 shadow-lg" onClick={handleUpdateProfile}>Save Profile Changes</Button>}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="orders">
           <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
-            <Package className="w-16 h-16 mx-auto opacity-20" />
-            <h3 className="text-2xl font-headline font-bold">No acquisitions yet</h3>
-            <Link href="/products"><Button variant="outline" className="rounded-xl h-11 px-8">Explore Boutique</Button></Link>
+            <div className="w-20 h-20 bg-secondary/50 rounded-full flex items-center justify-center mx-auto">
+              <Package className="w-10 h-10 opacity-20" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-headline font-bold">No acquisitions yet</h3>
+              <p className="text-muted-foreground max-w-xs mx-auto">Discover our collection and make your first acquisition.</p>
+            </div>
+            <Link href="/products">
+              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Explore Boutique</Button>
+            </Link>
           </Card>
         </TabsContent>
 
         <TabsContent value="wishlist">
           <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
-            <Heart className="w-16 h-16 mx-auto opacity-20" />
-            <h3 className="text-2xl font-headline font-bold">Your vault is empty</h3>
-            <Link href="/products"><Button variant="outline" className="rounded-xl h-11 px-8">Browse Gems</Button></Link>
+            <div className="w-20 h-20 bg-secondary/50 rounded-full flex items-center justify-center mx-auto">
+              <Heart className="w-10 h-10 opacity-20" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-headline font-bold">Your vault is empty</h3>
+              <p className="text-muted-foreground max-w-xs mx-auto">Save the pieces you love for later viewing.</p>
+            </div>
+            <Link href="/products">
+              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Browse Gems</Button>
+            </Link>
           </Card>
         </TabsContent>
       </Tabs>
