@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -20,8 +21,9 @@ export default function HomePage() {
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
   /**
-   * Merge Firestore products with mock defaults to ensure custom images (from Supabase URLs)
-   * override the default placeholders instantly and permanently.
+   * IMPORTANT: We merge the Firestore data into the catalog.
+   * If you've edited an image URL in the Admin panel, it is saved in Firestore (dbProducts).
+   * This logic ensures the database value ALWAYS overrides the mock default.
    */
   const allProducts = useMemo(() => {
     const merged = [...PRODUCTS];
@@ -29,9 +31,10 @@ export default function HomePage() {
       dbProducts.forEach(dbP => {
         const index = merged.findIndex(p => p.id === dbP.id);
         if (index !== -1) {
-          // Priority to DB fields like imageUrl (where Supabase URLs live)
+          // Priority to Firestore fields (where your correct Supabase URLs live)
           merged[index] = { ...merged[index], ...dbP };
         } else {
+          // If it's a completely new product from admin, add it
           merged.push(dbP);
         }
       });
@@ -68,7 +71,7 @@ export default function HomePage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
           <Sparkles className="w-12 h-12 animate-pulse mx-auto text-accent" />
-          <p className="text-muted-foreground font-headline font-medium">Curating your luxury experience...</p>
+          <p className="text-muted-foreground font-headline font-medium">Loading your luxury boutique...</p>
         </div>
       </div>
     );
@@ -97,7 +100,7 @@ export default function HomePage() {
             Elegance <span className="italic font-normal text-accent">Redefined</span>.
           </h1>
           <p className="text-xl text-white/80 max-w-xl font-light">
-            Lumina brings you the world's most exquisite jewelry and professional beauty essentials, personalized for your unique glow.
+            Exquisite jewelry and professional beauty essentials, tailored for your unique glow.
           </p>
           <div className="flex flex-wrap gap-4 pt-4">
             <Link href="/products">
@@ -120,19 +123,13 @@ export default function HomePage() {
             <h2 className="text-4xl md:text-5xl font-headline font-bold">Recommended for You</h2>
           </div>
           <Link href="/products" className="text-primary hover:underline flex items-center gap-2 font-semibold">
-            The Full Catalog <ArrowRight className="w-4 h-4" />
+            View All Products <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {recommendations.length > 0 ? (
-            recommendations.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))
-          ) : (
-            allProducts.slice(0, 4).map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))
-          )}
+          {(recommendations.length > 0 ? recommendations : allProducts.slice(0, 4)).map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
       </section>
 
