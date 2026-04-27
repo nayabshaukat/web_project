@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -34,6 +33,7 @@ export function Navbar() {
                 <Link href="/products" className="text-lg hover:text-accent transition-colors">All Beauty</Link>
                 <Link href="/products?category=Jewelry" className="text-lg hover:text-accent transition-colors">Jewelry</Link>
                 <Link href="/products?category=Makeup" className="text-lg hover:text-accent transition-colors">Makeup</Link>
+                <Link href="/products?category=Accessories" className="text-lg hover:text-accent transition-colors">Accessories</Link>
                 {adminData && (
                   <Link href="/admin" className="text-lg font-bold text-primary flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5" /> Admin Panel
@@ -56,7 +56,7 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-8 text-sm font-medium">
           <Link href="/products?category=Jewelry" className="hover:text-primary transition-colors">Jewelry</Link>
           <Link href="/products?category=Makeup" className="hover:text-primary transition-colors">Makeup</Link>
-          <Link href="/products?category=Skincare" className="hover:text-primary transition-colors">Skincare</Link>
+          <Link href="/products?category=Accessories" className="hover:text-primary transition-colors">Accessories</Link>
           {adminData && (
             <Link href="/admin" className="text-primary font-bold flex items-center gap-1.5 hover:text-primary/80 transition-colors">
               <ShieldCheck className="w-4 h-4" /> Admin

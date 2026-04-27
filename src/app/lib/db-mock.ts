@@ -1,7 +1,7 @@
 import { Product } from '@/context/cart-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-export const CATEGORIES = ["Jewelry", "Makeup", "Skincare", "Fragrance"];
+export const CATEGORIES = ["Jewelry", "Makeup", "Accessories", "Fragrance"];
 
 const getImage = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageUrl || `https://picsum.photos/seed/${id}/600/600`;
 
@@ -85,14 +85,36 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'prod8',
-    name: 'Pure Essence Serum',
-    description: 'Highly concentrated Vitamin C serum with hyaluronic acid for intense hydration and brightening.',
-    price: 45.00,
-    category: 'Skincare',
-    imageUrl: getImage('product-serum'),
-    stock: 50,
+    name: 'Timeless Gold Watch',
+    description: 'A classic timepiece with a 24k gold-plated mesh strap and a minimal white dial.',
+    price: 1250.00,
+    category: 'Accessories',
+    imageUrl: 'https://picsum.photos/seed/watch-gold/600/600',
+    stock: 12,
+    rating: 4.9,
+    tags: ['watch', 'gold', 'luxury']
+  },
+  {
+    id: 'prod9',
+    name: 'Quilted Leather Clutch',
+    description: 'Supple Italian leather clutch with gold hardware and a detachable chain strap.',
+    price: 550.00,
+    category: 'Accessories',
+    imageUrl: 'https://picsum.photos/seed/bag-clutch/600/600',
+    stock: 20,
     rating: 4.8,
-    tags: ['vitamin-c', 'hydration', 'skincare']
+    tags: ['bag', 'leather', 'evening']
+  },
+  {
+    id: 'prod10',
+    name: 'Silk Floral Scarf',
+    description: 'Hand-painted 100% mulberry silk scarf featuring a vibrant botanical print.',
+    price: 125.00,
+    category: 'Accessories',
+    imageUrl: 'https://picsum.photos/seed/scarf-silk/600/600',
+    stock: 35,
+    rating: 4.7,
+    tags: ['silk', 'scarf', 'hand-painted']
   }
 ];
 
