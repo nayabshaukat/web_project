@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -29,7 +28,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Product } from '@/context/cart-context';
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
 
@@ -51,10 +50,14 @@ export default function AdminDashboard() {
   const db = useFirestore();
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
-  const { data: productList, isLoading } = useCollection<Product>(productsRef);
+  const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
+
+  const productList = useMemo(() => {
+    // If DB is empty, show the mock products in the admin panel so user can manage them
+    return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
+  }, [dbProducts]);
 
   const filteredProducts = useMemo(() => {
-    if (!productList) return [];
     return productList.filter(p => 
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
       p.category.toLowerCase().includes(searchQuery.toLowerCase())
@@ -83,9 +86,12 @@ export default function AdminDashboard() {
 
   const handleSeedData = () => {
     PRODUCTS.forEach(product => {
-      addDocumentNonBlocking(productsRef, product);
+      const docRef = doc(db, 'products', product.id);
+      // Use setDocumentNonBlocking with merge: true to avoid overwriting existing fields 
+      // if you just want to ensure the product list exists
+      setDocumentNonBlocking(docRef, product, { merge: true });
     });
-    toast({ title: "Catalog Initialized", description: "Default luxury products have been added to Firestore." });
+    toast({ title: "Catalog Initialized", description: "Default luxury products have been synced to Firestore." });
   };
 
   return (
@@ -97,7 +103,7 @@ export default function AdminDashboard() {
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl" onClick={handleSeedData}>
-            <Database className="w-4 h-4" /> Initialize Catalog
+            <Database className="w-4 h-4" /> Sync Mock Catalog
           </Button>
           <Dialog>
             <DialogTrigger asChild>
@@ -131,10 +137,6 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="price" className="text-right">Price ($)</Label>
                   <Input id="price" type="number" placeholder="0.00" className="col-span-3" />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="image" className="text-right">Image URL</Label>
-                  <Input id="image" placeholder="https://picsum.photos/..." className="col-span-3" />
                 </div>
               </div>
               <DialogFooter>

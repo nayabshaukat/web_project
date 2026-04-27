@@ -1,9 +1,8 @@
-
 "use client";
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ArrowRight, Sparkles, Star, ShieldCheck, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/product-card';
@@ -12,12 +11,18 @@ import { aiProductRecommendations } from '@/ai/flows/ai-product-recommendations-
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
+import { PRODUCTS } from '@/app/lib/db-mock';
 
 export default function HomePage() {
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const db = useFirestore();
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
-  const { data: allProducts, isLoading } = useCollection<Product>(productsRef);
+  const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
+
+  // Hybrid approach: use DB products if available, fallback to mock products
+  const allProducts = useMemo(() => {
+    return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
+  }, [dbProducts]);
 
   useEffect(() => {
     async function fetchRecs() {
@@ -36,13 +41,13 @@ export default function HomePage() {
     fetchRecs();
   }, [allProducts]);
 
-  const jewelryFeatured = (allProducts || []).filter(p => p.category === 'Jewelry').slice(0, 4);
+  const jewelryFeatured = allProducts.filter(p => p.category === 'Jewelry').slice(0, 4);
 
   const getPlaceholder = (id: string, fallback: string) => {
     return PlaceHolderImages.find(img => img.id === id)?.imageUrl || fallback;
   };
 
-  if (isLoading) {
+  if (isLoading && allProducts.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
@@ -134,7 +139,7 @@ export default function HomePage() {
               <ProductCard key={product.id} product={product} />
             ))
           ) : (
-            (allProducts || []).slice(0, 4).map(product => (
+            allProducts.slice(0, 4).map(product => (
               <ProductCard key={product.id} product={product} />
             ))
           )}

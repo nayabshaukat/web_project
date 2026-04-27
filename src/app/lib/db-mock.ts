@@ -1,4 +1,3 @@
-
 import { Product } from '@/context/cart-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 

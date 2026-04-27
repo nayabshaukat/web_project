@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
-import { CATEGORIES } from '@/app/lib/db-mock';
+import { CATEGORIES, PRODUCTS } from '@/app/lib/db-mock';
 import { ProductCard } from '@/components/product-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -22,10 +21,13 @@ export default function ProductsPage() {
 
   const db = useFirestore();
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
-  const { data: productList, isLoading } = useCollection<Product>(productsRef);
+  const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
+
+  const productList = useMemo(() => {
+    return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
+  }, [dbProducts]);
 
   const filteredProducts = useMemo(() => {
-    if (!productList) return [];
     return productList.filter(p => {
       const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
                             p.description.toLowerCase().includes(search.toLowerCase());
@@ -113,7 +115,7 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoading && productList.length === 0 ? (
         <div className="py-20 text-center flex flex-col items-center gap-4">
           <Sparkles className="w-10 h-10 animate-spin text-accent" />
           <p>Accessing the vault...</p>
