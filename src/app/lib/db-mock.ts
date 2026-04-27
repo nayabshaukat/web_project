@@ -62,9 +62,31 @@ export const PRODUCTS: Product[] = [
     tags: ['silver', 'quartz', 'handmade']
   },
   {
+    id: 'prod6',
+    name: 'Midnight Bloom Eyeshadow Palette',
+    description: 'A 12-shade palette featuring deep plums, shimmering golds, and velvet mattes for dramatic looks.',
+    price: 65.00,
+    category: 'Makeup',
+    imageUrl: getImage('product-palette'),
+    stock: 45,
+    rating: 4.9,
+    tags: ['eyes', 'palette', 'shimmer']
+  },
+  {
+    id: 'prod7',
+    name: 'Royal Gold Bangle',
+    description: 'A solid 24k gold plated bangle with intricate hand-engraved floral patterns.',
+    price: 890.00,
+    category: 'Jewelry',
+    imageUrl: getImage('product-bangle'),
+    stock: 8,
+    rating: 4.9,
+    tags: ['gold', 'bangle', 'luxury']
+  },
+  {
     id: 'prod8',
     name: 'Pure Essence Serum',
-    description: 'Highly concentrated Vitamin C serum with hyaluronic acid for intense hydration.',
+    description: 'Highly concentrated Vitamin C serum with hyaluronic acid for intense hydration and brightening.',
     price: 45.00,
     category: 'Skincare',
     imageUrl: getImage('product-serum'),
