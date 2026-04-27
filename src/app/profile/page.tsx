@@ -1,8 +1,7 @@
-
 "use client";
 
-import { useState } from 'react';
-import { useUser } from '@/firebase';
+import { useState, useEffect } from 'react';
+import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking, useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,20 +14,48 @@ import {
   Heart, 
   Settings, 
   LogOut, 
-  ShoppingBag,
-  CreditCard,
-  MapPin,
-  Sparkles
+  Sparkles,
+  Mail,
+  Lock
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { doc } from 'firebase/firestore';
+import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { signOut } from 'firebase/auth';
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const db = useFirestore();
   const { toast } = useToast();
+  
   const [isEditing, setIsEditing] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-  if (isUserLoading) {
+  // Fetch or create profile
+  const profileRef = useMemoFirebase(() => user ? doc(db, 'users', user.uid, 'profile', user.uid) : null, [db, user]);
+  const { data: profileData, isLoading: isProfileLoading } = useDoc(profileRef);
+
+  const [formData, setFormData] = useState({
+    fullName: '',
+    phone: '',
+    address: ''
+  });
+
+  useEffect(() => {
+    if (profileData) {
+      setFormData({
+        fullName: profileData.fullName || '',
+        phone: profileData.phone || '',
+        address: profileData.address || ''
+      });
+    }
+  }, [profileData]);
+
+  if (isUserLoading || isProfileLoading) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
         <Sparkles className="w-10 h-10 animate-spin mx-auto text-accent mb-4" />
@@ -39,40 +66,116 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="container mx-auto px-4 py-24 text-center space-y-6">
-        <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto text-muted-foreground">
-          <UserIcon className="w-10 h-10" />
-        </div>
-        <h1 className="text-3xl font-headline font-bold">Welcome to Lumina</h1>
-        <p className="text-muted-foreground max-w-sm mx-auto">Please sign in to view your profile and manage your orders.</p>
-        <Button size="lg" className="rounded-2xl px-8" onClick={() => toast({ title: "Auth Required", description: "Authentication module is being initialized." })}>
-          Sign In / Register
-        </Button>
+      <div className="container mx-auto px-4 py-24 flex justify-center">
+        <Card className="w-full max-w-md border-none shadow-2xl rounded-[2rem] overflow-hidden">
+          <CardHeader className="bg-primary text-primary-foreground text-center py-10">
+            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md">
+              <UserIcon className="w-8 h-8" />
+            </div>
+            <CardTitle className="text-3xl font-headline font-bold">
+              {authMode === 'signin' ? 'Welcome Back' : 'Join Lumina'}
+            </CardTitle>
+            <CardDescription className="text-primary-foreground/80">
+              {authMode === 'signin' ? 'Sign in to your luxury account' : 'Register to start your journey'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-8 space-y-6">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="name@example.com" 
+                    className="pl-10 h-12 rounded-xl"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input 
+                    id="password" 
+                    type="password" 
+                    placeholder="••••••••" 
+                    className="pl-10 h-12 rounded-xl"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <Button 
+              className="w-full h-12 rounded-xl text-lg font-headline"
+              onClick={() => {
+                if (authMode === 'signin') {
+                  initiateEmailSignIn(auth, email, password);
+                } else {
+                  initiateEmailSignUp(auth, email, password);
+                }
+              }}
+            >
+              {authMode === 'signin' ? 'Sign In' : 'Create Account'}
+            </Button>
+            
+            <p className="text-center text-sm text-muted-foreground">
+              {authMode === 'signin' ? "Don't have an account?" : "Already have an account?"}{' '}
+              <button 
+                className="text-primary font-bold hover:underline"
+                onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}
+              >
+                {authMode === 'signin' ? 'Sign Up' : 'Sign In'}
+              </button>
+            </p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
+
+  const handleUpdateProfile = () => {
+    if (!profileRef) return;
+    setDocumentNonBlocking(profileRef, {
+      ...formData,
+      id: user.uid,
+      updatedAt: new Date().toISOString(),
+      createdAt: profileData?.createdAt || new Date().toISOString()
+    }, { merge: true });
+    setIsEditing(false);
+    toast({ title: "Profile Updated", description: "Your luxury details have been saved." });
+  };
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 space-y-12">
       <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
         <div className="flex items-center gap-6">
-          <Avatar className="w-24 h-24 border-4 border-background shadow-xl">
+          <Avatar className="w-24 h-24 border-4 border-white shadow-2xl">
             <AvatarImage src={user.photoURL || ''} />
             <AvatarFallback className="bg-primary text-primary-foreground text-3xl font-headline">
-              {user.displayName?.charAt(0) || user.email?.charAt(0).toUpperCase()}
+              {formData.fullName?.charAt(0) || user.email?.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1">
-            <h1 className="text-4xl font-headline font-bold">{user.displayName || 'Lumina Guest'}</h1>
+            <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Lumina Guest'}</h1>
             <p className="text-muted-foreground">{user.email}</p>
-            <Badge variant="secondary" className="mt-2">Member Since 2024</Badge>
+            <Badge variant="secondary" className="mt-2 bg-accent/20 text-accent border-none">Lumina Member</Badge>
           </div>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" className="rounded-xl gap-2" onClick={() => setIsEditing(!isEditing)}>
+          <Button variant="outline" className="rounded-xl gap-2 h-11 px-6 border-primary/20 hover:bg-primary/5" onClick={() => setIsEditing(!isEditing)}>
             <Settings className="w-4 h-4" /> {isEditing ? 'Cancel' : 'Edit Profile'}
           </Button>
-          <Button variant="ghost" className="rounded-xl text-destructive hover:text-destructive hover:bg-destructive/10">
+          <Button 
+            variant="ghost" 
+            className="rounded-xl h-11 px-6 text-destructive hover:text-destructive hover:bg-destructive/10"
+            onClick={() => signOut(auth)}
+          >
             <LogOut className="w-4 h-4" /> Sign Out
           </Button>
         </div>
@@ -80,127 +183,82 @@ export default function ProfilePage() {
 
       <Tabs defaultValue="overview" className="space-y-8">
         <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-3 md:flex gap-1">
-          <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="orders" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Orders
-          </TabsTrigger>
-          <TabsTrigger value="wishlist" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Wishlist
-          </TabsTrigger>
+          <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">Overview</TabsTrigger>
+          <TabsTrigger value="orders" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">Orders</TabsTrigger>
+          <TabsTrigger value="wishlist" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">Wishlist</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <Card className="border-none shadow-sm">
-              <CardHeader>
-                <CardTitle className="font-headline">Personal Information</CardTitle>
-                <CardDescription>Update your contact details and shipping preferences.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Full Name</Label>
-                    <Input id="name" defaultValue={user.displayName || ''} disabled={!isEditing} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input id="email" defaultValue={user.email || ''} disabled />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" placeholder="+1 (555) 000-0000" disabled={!isEditing} />
-                  </div>
+        <TabsContent value="overview">
+          <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden">
+            <CardHeader className="border-b bg-secondary/20 px-8 py-8">
+              <CardTitle className="font-headline text-2xl">Profile Information</CardTitle>
+              <CardDescription>Keep your luxury preferences and contact info up to date.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-8 space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Label htmlFor="name" className="text-sm font-bold uppercase tracking-widest opacity-60">Full Name</Label>
+                  <Input 
+                    id="name" 
+                    value={formData.fullName} 
+                    disabled={!isEditing} 
+                    className="h-12 rounded-xl bg-secondary/10 border-none focus-visible:ring-primary"
+                    onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                  />
                 </div>
-                {isEditing && (
-                  <Button className="rounded-xl px-8" onClick={() => {
-                    setIsEditing(false);
-                    toast({ title: "Profile Updated", description: "Your changes have been saved." });
-                  }}>Save Changes</Button>
-                )}
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-sm">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Primary Address</CardTitle>
-                  <MapPin className="w-4 h-4 text-accent" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-sm space-y-1">
-                    <p className="font-bold">Home</p>
-                    <p className="text-muted-foreground">123 Luxury Lane, Suite 100</p>
-                    <p className="text-muted-foreground">Beverly Hills, CA 90210</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="border-none shadow-sm">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium">Default Payment</CardTitle>
-                  <CreditCard className="w-4 h-4 text-accent" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-sm space-y-1">
-                    <p className="font-bold">Visa Ending in 8892</p>
-                    <p className="text-muted-foreground">Expires 12/26</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-
-          <div className="space-y-8">
-            <Card className="border-none shadow-sm bg-primary text-primary-foreground">
-              <CardHeader>
-                <CardTitle className="font-headline text-xl">Lumina Rewards</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-3xl font-bold font-headline">2,450 pts</div>
-                <p className="text-sm opacity-80">You're 550 points away from your next $50 reward voucher.</p>
-                <Button variant="secondary" className="w-full rounded-xl">View Benefits</Button>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-none shadow-sm">
-              <CardHeader>
-                <CardTitle className="font-headline text-xl">Recent Activity</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {[
-                  { event: 'Added to Wishlist', item: 'Celestial Necklace', date: '2 days ago' },
-                  { event: 'Order Shipped', item: '#ORD-8821', date: '1 week ago' },
-                  { event: 'Profile Updated', item: 'Avatar changed', date: '2 weeks ago' },
-                ].map((act, i) => (
-                  <div key={i} className="flex items-start gap-3 text-sm border-b last:border-0 pb-3 last:pb-0">
-                    <div className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5" />
-                    <div className="flex-1">
-                      <p className="font-medium">{act.event}</p>
-                      <p className="text-xs text-muted-foreground">{act.item} • {act.date}</p>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
+                <div className="space-y-3">
+                  <Label htmlFor="phone" className="text-sm font-bold uppercase tracking-widest opacity-60">Phone Number</Label>
+                  <Input 
+                    id="phone" 
+                    placeholder="+1 (555) 000-0000" 
+                    disabled={!isEditing} 
+                    className="h-12 rounded-xl bg-secondary/10 border-none focus-visible:ring-primary"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  />
+                </div>
+                <div className="md:col-span-2 space-y-3">
+                  <Label htmlFor="address" className="text-sm font-bold uppercase tracking-widest opacity-60">Default Shipping Address</Label>
+                  <Input 
+                    id="address" 
+                    placeholder="123 Luxury Ave, Suite 400" 
+                    disabled={!isEditing} 
+                    className="h-12 rounded-xl bg-secondary/10 border-none focus-visible:ring-primary"
+                    value={formData.address}
+                    onChange={(e) => setFormData({...formData, address: e.target.value})}
+                  />
+                </div>
+              </div>
+              {isEditing && (
+                <Button className="rounded-xl px-12 h-12 shadow-lg" onClick={handleUpdateProfile}>Save Changes</Button>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="orders">
-          <Card className="border-none shadow-sm py-20 text-center space-y-4">
-            <Package className="w-12 h-12 mx-auto text-muted-foreground/50" />
-            <h3 className="text-xl font-headline font-bold">No Orders Found</h3>
-            <p className="text-muted-foreground max-w-xs mx-auto text-sm">Once you've made a purchase, your order history will appear here for easy tracking.</p>
-            <Button variant="outline" className="rounded-xl">Start Shopping</Button>
+          <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
+            <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto text-muted-foreground/30">
+              <Package className="w-10 h-10" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-headline font-bold">No Orders Yet</h3>
+              <p className="text-muted-foreground max-w-xs mx-auto">Discover our collection and make your first acquisition.</p>
+            </div>
+            <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Explore Boutique</Button>
           </Card>
         </TabsContent>
 
         <TabsContent value="wishlist">
-          <Card className="border-none shadow-sm py-20 text-center space-y-4">
-            <Heart className="w-12 h-12 mx-auto text-muted-foreground/50" />
-            <h3 className="text-xl font-headline font-bold">Your Wishlist is Empty</h3>
-            <p className="text-muted-foreground max-w-xs mx-auto text-sm">Save your favorite jewelry and beauty items to access them later.</p>
-            <Button variant="outline" className="rounded-xl">Browse Collection</Button>
+          <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
+            <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto text-muted-foreground/30">
+              <Heart className="w-10 h-10" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-headline font-bold">The Vault is Empty</h3>
+              <p className="text-muted-foreground max-w-xs mx-auto">Save pieces you admire for later consideration.</p>
+            </div>
+            <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Browse Gems</Button>
           </Card>
         </TabsContent>
       </Tabs>

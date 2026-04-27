@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from 'next/image';
@@ -20,7 +19,8 @@ export default function HomePage() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
-  // Use DB products if available, fallback to mock products only if DB is empty
+  // CRITICAL: Prioritize Firestore data over mock data. 
+  // This ensures images edited in the Admin panel (Supabase URLs) show up immediately.
   const allProducts = useMemo(() => {
     return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
   }, [dbProducts]);
@@ -33,7 +33,6 @@ export default function HomePage() {
             availableProductsDetails: allProducts,
             numberOfRecommendations: 4,
           });
-          // Match by ID but ensure we use the potentially updated object from allProducts
           const recIds = new Set(res.recommendedProductIds);
           setRecommendations(allProducts.filter(p => recIds.has(p.id)));
         } catch (e) {
@@ -67,7 +66,7 @@ export default function HomePage() {
       <section className="relative h-[700px] flex items-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
-            src={getPlaceholder('hero-jewelry', 'https://picsum.photos/seed/hero-fallback/1200/700')}
+            src={getPlaceholder('hero-jewelry', 'https://picsum.photos/seed/jewelry-hero/1200/600')}
             alt="Hero background"
             fill
             className="object-cover brightness-[0.7]"
@@ -78,7 +77,7 @@ export default function HomePage() {
         <div className="container mx-auto px-4 relative z-10 text-white space-y-8">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-lg text-white text-sm font-medium">
             <Sparkles className="w-4 h-4 text-accent" />
-            Curated by AI Artisans
+            Curated Elegance
           </div>
           <h1 className="text-6xl md:text-8xl font-headline font-bold max-w-3xl leading-[1.1]">
             Elegance <span className="italic font-normal text-accent">Redefined</span>.
@@ -122,7 +121,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* AI Smart Picks */}
+      {/* AI Smart Picks - Persisted Images show up here */}
       <section className="container mx-auto px-4 space-y-12">
         <div className="flex items-end justify-between">
           <div className="space-y-3">
@@ -179,19 +178,6 @@ export default function HomePage() {
             <Button variant="secondary" className="w-fit rounded-full px-8">Shop Makeup</Button>
           </div>
         </Link>
-      </section>
-
-      {/* Featured Jewelry */}
-      <section className="container mx-auto px-4 space-y-12">
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
-          <h2 className="text-4xl font-headline font-bold">Gifts of Radiance</h2>
-          <p className="text-muted-foreground font-light">Explore our most-coveted jewelry pieces, perfect for marking life's most precious moments.</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {jewelryFeatured.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
       </section>
     </div>
   );
