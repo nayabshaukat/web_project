@@ -27,6 +27,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { Product } from '@/context/cart-context';
 
 const revenueData = [
   { name: 'Jan', total: 4500 },
@@ -41,6 +42,8 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [productList, setProductList] = useState(PRODUCTS);
   const [searchQuery, setSearchQuery] = useState('');
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const filteredProducts = productList.filter(p => 
@@ -51,6 +54,19 @@ export default function AdminDashboard() {
   const handleDelete = (id: string) => {
     setProductList(prev => prev.filter(p => p.id !== id));
     toast({ title: "Product Deleted", description: "The item has been removed from inventory." });
+  };
+
+  const openEditDialog = (product: Product) => {
+    setEditingProduct({ ...product });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateProduct = () => {
+    if (!editingProduct) return;
+    setProductList(prev => prev.map(p => p.id === editingProduct.id ? editingProduct : p));
+    setIsEditDialogOpen(false);
+    setEditingProduct(null);
+    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated successfully.` });
   };
 
   return (
@@ -275,7 +291,12 @@ export default function AdminDashboard() {
                         </td>
                         <td className="py-4 text-right">
                           <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8"
+                              onClick={() => openEditDialog(p)}
+                            >
                               <Edit className="w-4 h-4" />
                             </Button>
                             <Button 
@@ -305,6 +326,76 @@ export default function AdminDashboard() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Edit Product Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Edit Luxury Item</DialogTitle>
+            <DialogDescription>Modify the details of this item in your boutique collection.</DialogDescription>
+          </DialogHeader>
+          {editingProduct && (
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-name" className="text-right">Name</Label>
+                <Input 
+                  id="edit-name" 
+                  value={editingProduct.name} 
+                  onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                  className="col-span-3" 
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-category" className="text-right">Category</Label>
+                <Select 
+                  value={editingProduct.category} 
+                  onValueChange={(val) => setEditingProduct({ ...editingProduct, category: val })}
+                >
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIES.map(cat => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-price" className="text-right">Price ($)</Label>
+                <Input 
+                  id="edit-price" 
+                  type="number" 
+                  value={editingProduct.price} 
+                  onChange={(e) => setEditingProduct({ ...editingProduct, price: parseFloat(e.target.value) || 0 })}
+                  className="col-span-3" 
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-image" className="text-right">Image URL</Label>
+                <Input 
+                  id="edit-image" 
+                  value={editingProduct.imageUrl} 
+                  onChange={(e) => setEditingProduct({ ...editingProduct, imageUrl: e.target.value })}
+                  className="col-span-3" 
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <div className="col-start-2 col-span-3 flex gap-4 items-center">
+                  <div className="w-20 h-20 rounded-lg overflow-hidden border bg-secondary flex-shrink-0">
+                    <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Preview of the current image URL.</p>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+            <Button type="submit" onClick={handleUpdateProduct}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
