@@ -35,7 +35,7 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Match the path: /users/{userId}/profile/{userId}
+  // Path: /users/{userId}/profile/{userId}
   const profileRef = useMemoFirebase(() => {
     if (!user || !db) return null;
     return doc(db, 'users', user.uid, 'profile', user.uid);

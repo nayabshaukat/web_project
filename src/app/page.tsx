@@ -6,12 +6,12 @@ import { useState, useEffect, useMemo } from 'react';
 import { ArrowRight, Sparkles, Star, ShieldCheck, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/product-card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { aiProductRecommendations } from '@/ai/flows/ai-product-recommendations-flow';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
 import { PRODUCTS } from '@/app/lib/db-mock';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function HomePage() {
   const [recommendations, setRecommendations] = useState<Product[]>([]);
@@ -29,10 +29,9 @@ export default function HomePage() {
       dbProducts.forEach(dbP => {
         const index = merged.findIndex(p => p.id === dbP.id);
         if (index !== -1) {
-          // If product exists in DB, merge it (prioritizing DB fields like imageUrl)
+          // Priority to DB fields like imageUrl (where Supabase URLs live)
           merged[index] = { ...merged[index], ...dbP };
         } else {
-          // If it's a new product from DB, add it
           merged.push(dbP);
         }
       });
@@ -49,7 +48,8 @@ export default function HomePage() {
             numberOfRecommendations: 4,
           });
           const recIds = new Set(res.recommendedProductIds);
-          setRecommendations(allProducts.filter(p => recIds.has(p.id)));
+          const filtered = allProducts.filter(p => recIds.has(p.id));
+          setRecommendations(filtered.length > 0 ? filtered : allProducts.slice(0, 4));
         } catch (e) {
           setRecommendations(allProducts.slice(0, 4));
         }
@@ -105,11 +105,6 @@ export default function HomePage() {
                 Explore Collection <ArrowRight className="w-5 h-5" />
               </Button>
             </Link>
-            <Link href="/products?category=Jewelry">
-              <Button size="lg" variant="outline" className="h-16 px-10 rounded-full text-lg bg-white/5 hover:bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                Fine Jewelry
-              </Button>
-            </Link>
           </div>
         </div>
       </section>
@@ -152,7 +147,7 @@ export default function HomePage() {
           <div className="space-y-4">
             <Star className="w-10 h-10 mx-auto text-accent" />
             <h3 className="text-xl font-bold font-headline">Artisan Crafted</h3>
-            <p className="text-muted-foreground font-light">Hand-selected pieces from the world's most talented jewelry designers.</p>
+            <p className="text-muted-foreground font-light">Hand-selected pieces from the world's most talented designers.</p>
           </div>
           <div className="space-y-4">
             <Heart className="w-10 h-10 mx-auto text-accent" />
@@ -160,38 +155,6 @@ export default function HomePage() {
             <p className="text-muted-foreground font-light">Commitment to beauty that's kind to the planet and its people.</p>
           </div>
         </div>
-      </section>
-
-      {/* Category Showcase */}
-      <section className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8 h-[600px]">
-        <Link href="/products?category=Jewelry" className="relative rounded-[2.5rem] overflow-hidden group">
-          <Image 
-            src={getPlaceholder('category-jewelry', 'https://picsum.photos/seed/jewelry-cat/800/400')} 
-            alt="Fine Jewelry" 
-            fill 
-            className="object-cover group-hover:scale-110 transition-transform duration-700 brightness-[0.8]" 
-            data-ai-hint="gold jewelry"
-          />
-          <div className="absolute inset-0 flex flex-col justify-end p-12 text-white bg-gradient-to-t from-black/60 to-transparent">
-            <h3 className="text-4xl font-headline font-bold mb-3">Timeless Gems</h3>
-            <p className="text-white/80 max-w-sm mb-6">Discover masterfully crafted pieces that tell your story.</p>
-            <Button variant="secondary" className="w-fit rounded-full px-8">Shop Jewelry</Button>
-          </div>
-        </Link>
-        <Link href="/products?category=Makeup" className="relative rounded-[2.5rem] overflow-hidden group">
-          <Image 
-            src={getPlaceholder('category-makeup', 'https://picsum.photos/seed/makeup-cat/800/400')} 
-            alt="Makeup" 
-            fill 
-            className="object-cover group-hover:scale-110 transition-transform duration-700 brightness-[0.8]" 
-            data-ai-hint="makeup cosmetics"
-          />
-          <div className="absolute inset-0 flex flex-col justify-end p-12 text-white bg-gradient-to-t from-black/60 to-transparent">
-            <h3 className="text-4xl font-headline font-bold mb-3">Modern Artistry</h3>
-            <p className="text-white/80 max-w-sm mb-6">Professional grade cosmetics for every mood and occasion.</p>
-            <Button variant="secondary" className="w-fit rounded-full px-8">Shop Makeup</Button>
-          </div>
-        </Link>
       </section>
     </div>
   );

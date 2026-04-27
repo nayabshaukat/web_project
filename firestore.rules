@@ -19,12 +19,15 @@ service cloud.firestore {
     // --- COLLECTION RULES ---
 
     /**
-     * @description User data rules. 
-     * Using a recursive match {allPaths=**} to ensure sub-collections (like profile)
-     * are correctly covered by the ownership check.
+     * @description User-specific data.
+     * Grants the owner full access to their own document and all sub-collections.
      */
-    match /users/{userId}/{allPaths=**} {
+    match /users/{userId} {
       allow read, write: if isOwner(userId) || isAdmin();
+      
+      match /{allPaths=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
     }
 
     /**
