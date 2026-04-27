@@ -35,7 +35,7 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Use a stable reference for the profile document
+  // Explicitly match the path in security rules: /users/{userId}/profile/{userId}
   const profileRef = useMemoFirebase(() => {
     if (!user || !db) return null;
     return doc(db, 'users', user.uid, 'profile', user.uid);

@@ -2,11 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * LUMINA SECURITY RULES
-     * Simplified ownership model to resolve permission errors.
-     */
-
     // --- HELPER FUNCTIONS ---
 
     function isSignedIn() {
@@ -24,10 +19,30 @@ service cloud.firestore {
     // --- COLLECTION RULES ---
 
     /**
-     * @description User data rules. Using a recursive match to simplify access to sub-collections.
+     * @description User data rules. 
+     * Explicitly matching the profile sub-collection path used in the app.
      */
-    match /users/{userId}/{allPaths=**} {
+    match /users/{userId} {
       allow read, write: if isOwner(userId) || isAdmin();
+      
+      match /profile/{profileId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /cartItems/{cartItemId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /orders/{orderId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+        match /orderItems/{itemId} {
+          allow read, write: if isOwner(userId) || isAdmin();
+        }
+      }
+
+      match /wishlistItems/{itemId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
     }
 
     /**

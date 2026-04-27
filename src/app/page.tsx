@@ -19,16 +19,20 @@ export default function HomePage() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
-  // Merge Firestore products with mock defaults to ensure custom images persist
-  // while keeping the full catalog visible even if not all items are in DB.
+  /**
+   * Merge Firestore products with mock defaults to ensure custom images (from Supabase URLs)
+   * override the default placeholders instantly.
+   */
   const allProducts = useMemo(() => {
     const merged = [...PRODUCTS];
-    if (dbProducts) {
+    if (dbProducts && dbProducts.length > 0) {
       dbProducts.forEach(dbP => {
         const index = merged.findIndex(p => p.id === dbP.id);
         if (index !== -1) {
+          // If product exists in DB, merge it (prioritizing DB fields like imageUrl)
           merged[index] = { ...merged[index], ...dbP };
         } else {
+          // If it's a new product from DB, add it
           merged.push(dbP);
         }
       });
@@ -55,7 +59,8 @@ export default function HomePage() {
   }, [allProducts]);
 
   const getPlaceholder = (id: string, fallback: string) => {
-    return PlaceHolderImages.find(img => img.id === id)?.imageUrl || fallback;
+    const found = PlaceHolderImages.find(img => img.id === id);
+    return found?.imageUrl || fallback;
   };
 
   if (isLoading && (!dbProducts || dbProducts.length === 0)) {
@@ -63,7 +68,7 @@ export default function HomePage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
           <Sparkles className="w-12 h-12 animate-pulse mx-auto text-accent" />
-          <p className="text-muted-foreground font-headline font-medium">Curating your experience...</p>
+          <p className="text-muted-foreground font-headline font-medium">Curating your luxury experience...</p>
         </div>
       </div>
     );
