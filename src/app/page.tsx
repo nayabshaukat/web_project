@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -19,7 +20,7 @@ export default function HomePage() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
-  // Hybrid approach: use DB products if available, fallback to mock products
+  // Use DB products if available, fallback to mock products only if DB is empty
   const allProducts = useMemo(() => {
     return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
   }, [dbProducts]);
@@ -32,7 +33,9 @@ export default function HomePage() {
             availableProductsDetails: allProducts,
             numberOfRecommendations: 4,
           });
-          setRecommendations(allProducts.filter(p => res.recommendedProductIds.includes(p.id)));
+          // Match by ID but ensure we use the potentially updated object from allProducts
+          const recIds = new Set(res.recommendedProductIds);
+          setRecommendations(allProducts.filter(p => recIds.has(p.id)));
         } catch (e) {
           setRecommendations(allProducts.slice(0, 4));
         }
@@ -47,7 +50,7 @@ export default function HomePage() {
     return PlaceHolderImages.find(img => img.id === id)?.imageUrl || fallback;
   };
 
-  if (isLoading && allProducts.length === 0) {
+  if (isLoading && (!dbProducts || dbProducts.length === 0)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">

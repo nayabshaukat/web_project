@@ -18,7 +18,9 @@ import {
   ClipboardList,
   Image as ImageIcon,
   Database,
-  RefreshCw
+  RefreshCw,
+  Lock,
+  Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,9 +32,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Product } from '@/context/cart-context';
-import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking, useUser, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
+import Link from 'next/link';
 
 const revenueData = [
   { name: 'Jan', total: 4500 },
@@ -50,12 +53,16 @@ export default function AdminDashboard() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
   const db = useFirestore();
+  const { user, isUserLoading } = useUser();
+
+  // Check if user is an admin
+  const adminRef = useMemoFirebase(() => user ? doc(db, 'admins', user.uid) : null, [db, user]);
+  const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
-  const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
+  const { data: dbProducts, isLoading: isProductsLoading } = useCollection<Product>(productsRef);
 
   const productList = useMemo(() => {
-    // If DB has data, prefer it. If empty, show mock data.
     return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
   }, [dbProducts]);
 
@@ -65,6 +72,34 @@ export default function AdminDashboard() {
       p.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [productList, searchQuery]);
+
+  if (isUserLoading || isAdminLoading) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center flex flex-col items-center gap-4">
+        <Sparkles className="w-12 h-12 animate-pulse text-accent" />
+        <p className="font-headline font-medium">Verifying credentials...</p>
+      </div>
+    );
+  }
+
+  if (!user || !adminData) {
+    return (
+      <div className="container mx-auto px-4 py-24 text-center space-y-8">
+        <div className="w-20 h-20 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto">
+          <Lock className="w-10 h-10" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-3xl font-headline font-bold">Access Restricted</h1>
+          <p className="text-muted-foreground max-w-sm mx-auto">
+            This area is reserved for boutique administrators. Please sign in with an authorized account.
+          </p>
+        </div>
+        <Link href="/profile">
+          <Button className="rounded-xl px-8 h-12">Go to Login</Button>
+        </Link>
+      </div>
+    );
+  }
 
   const handleDelete = (id: string) => {
     const docRef = doc(db, 'products', id);
@@ -87,10 +122,9 @@ export default function AdminDashboard() {
   };
 
   const handleSeedData = () => {
-    // We only seed products that don't exist yet to prevent overwriting user edits
     const existingIds = new Set(dbProducts?.map(p => p.id) || []);
-    
     let addedCount = 0;
+    
     PRODUCTS.forEach(product => {
       if (!existingIds.has(product.id)) {
         const docRef = doc(db, 'products', product.id);
@@ -100,9 +134,9 @@ export default function AdminDashboard() {
     });
 
     if (addedCount > 0) {
-      toast({ title: "Catalog Updated", description: `Added ${addedCount} missing luxury products to your database.` });
+      toast({ title: "Catalog Synced", description: `Added ${addedCount} products to Firestore.` });
     } else {
-      toast({ title: "Catalog Up-to-date", description: "All default products are already in your database." });
+      toast({ title: "Already Synced", description: "All products are already in Firestore." });
     }
   };
 
@@ -115,7 +149,7 @@ export default function AdminDashboard() {
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl" onClick={handleSeedData}>
-            <RefreshCw className="w-4 h-4" /> Sync Missing Items
+            <RefreshCw className="w-4 h-4" /> Sync Mock Catalog
           </Button>
           <Dialog>
             <DialogTrigger asChild>
@@ -293,7 +327,7 @@ export default function AdminDashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              {isLoading ? (
+              {isProductsLoading ? (
                 <div className="py-20 text-center">Loading luxury inventory...</div>
               ) : (
                 <div className="overflow-x-auto">
