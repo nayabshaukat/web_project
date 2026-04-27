@@ -30,7 +30,6 @@ export function Navbar() {
             <SheetContent side="left" className="w-[280px]">
               <div className="flex flex-col gap-6 mt-10">
                 <Link href="/" className="text-2xl font-headline font-bold text-primary">Lumina</Link>
-                <Link href="/products" className="text-lg hover:text-accent transition-colors">All Beauty</Link>
                 <Link href="/products?category=Jewelry" className="text-lg hover:text-accent transition-colors">Jewelry</Link>
                 <Link href="/products?category=Makeup" className="text-lg hover:text-accent transition-colors">Makeup</Link>
                 <Link href="/products?category=Accessories" className="text-lg hover:text-accent transition-colors">Accessories</Link>

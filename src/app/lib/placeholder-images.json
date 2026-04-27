@@ -49,12 +49,6 @@
       "imageHint": "gold bangle"
     },
     {
-      "id": "product-serum",
-      "description": "Skincare serum bottle",
-      "imageUrl": "https://picsum.photos/seed/serum-skin/600/600",
-      "imageHint": "skincare serum"
-    },
-    {
       "id": "category-jewelry",
       "description": "Fine jewelry selection",
       "imageUrl": "https://picsum.photos/seed/cat-jewel-luxe/800/400",
@@ -65,6 +59,12 @@
       "description": "Professional makeup products",
       "imageUrl": "https://picsum.photos/seed/cat-makeup-luxe/800/400",
       "imageHint": "makeup cosmetics"
+    },
+    {
+      "id": "category-accessories",
+      "description": "Luxury watches and bags",
+      "imageUrl": "https://picsum.photos/seed/cat-acc-luxe/800/400",
+      "imageHint": "luxury watch"
     }
   ]
 }
