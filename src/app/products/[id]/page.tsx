@@ -1,6 +1,7 @@
+"use client";
 
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Star, ShieldCheck, Truck, RefreshCw, ShoppingCart, Sparkles, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { PRODUCTS, REVIEWS } from '@/app/lib/db-mock';
 import { Button } from '@/components/ui/button';
@@ -8,26 +9,44 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { summarizeProductReviews } from '@/ai/flows/product-review-summarizer';
 import { AddToCartButton } from './add-to-cart-button';
+import { useMemo, useState, useEffect } from 'react';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Product } from '@/context/cart-context';
 
-async function getReviewSummary() {
-  try {
-    return await summarizeProductReviews({ reviews: REVIEWS });
-  } catch (e) {
-    return {
-      consensus: "Customer consensus is generally positive with focus on build quality and aesthetics.",
-      pros: ["Build Quality", "Design", "User Experience"],
-      cons: ["Shipping Speed"]
-    };
-  }
-}
+export default function ProductDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const [summary, setSummary] = useState<{ consensus: string; pros: string[]; cons: string[] } | null>(null);
+  
+  const db = useFirestore();
+  const productRef = useMemoFirebase(() => id ? doc(db, 'products', id) : null, [db, id]);
+  const { data: dbProduct, isLoading } = useDoc<Product>(productRef);
 
-export default async function ProductDetailPage({ params }: { params: { id: string } }) {
-  const { id } = await params;
-  const product = PRODUCTS.find(p => p.id === id);
+  const product = useMemo(() => {
+    const mockProduct = PRODUCTS.find(p => p.id === id);
+    if (dbProduct) return { ...mockProduct, ...dbProduct };
+    return mockProduct;
+  }, [dbProduct, id]);
 
-  if (!product) return notFound();
+  useEffect(() => {
+    async function fetchSummary() {
+      try {
+        const res = await summarizeProductReviews({ reviews: REVIEWS });
+        setSummary(res);
+      } catch (e) {
+        setSummary({
+          consensus: "Customer consensus is generally positive with focus on build quality and aesthetics.",
+          pros: ["Build Quality", "Design", "User Experience"],
+          cons: ["Shipping Speed"]
+        });
+      }
+    }
+    fetchSummary();
+  }, []);
 
-  const summary = await getReviewSummary();
+  if (!product && !isLoading) return notFound();
+  if (!product || !summary) return <div className="p-20 text-center">Loading luxury details...</div>;
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 space-y-16">

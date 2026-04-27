@@ -19,10 +19,21 @@ export default function HomePage() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
-  // CRITICAL: Prioritize Firestore data over mock data. 
-  // This ensures images edited in the Admin panel (Supabase URLs) show up immediately.
+  // Merge Firestore products with mock defaults to ensure custom images persist
+  // while keeping the full catalog visible even if not all items are in DB.
   const allProducts = useMemo(() => {
-    return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
+    const merged = [...PRODUCTS];
+    if (dbProducts) {
+      dbProducts.forEach(dbP => {
+        const index = merged.findIndex(p => p.id === dbP.id);
+        if (index !== -1) {
+          merged[index] = { ...merged[index], ...dbP };
+        } else {
+          merged.push(dbP);
+        }
+      });
+    }
+    return merged;
   }, [dbProducts]);
 
   useEffect(() => {
@@ -42,8 +53,6 @@ export default function HomePage() {
     }
     fetchRecs();
   }, [allProducts]);
-
-  const jewelryFeatured = allProducts.filter(p => p.category === 'Jewelry').slice(0, 4);
 
   const getPlaceholder = (id: string, fallback: string) => {
     return PlaceHolderImages.find(img => img.id === id)?.imageUrl || fallback;
@@ -121,7 +130,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* AI Smart Picks - Persisted Images show up here */}
+      {/* AI Smart Picks */}
       <section className="container mx-auto px-4 space-y-12">
         <div className="flex items-end justify-between">
           <div className="space-y-3">

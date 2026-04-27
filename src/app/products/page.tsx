@@ -23,8 +23,20 @@ export default function ProductsPage() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
+  // Merge Firestore products with mock defaults to prioritize custom images
   const productList = useMemo(() => {
-    return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
+    const merged = [...PRODUCTS];
+    if (dbProducts) {
+      dbProducts.forEach(dbP => {
+        const index = merged.findIndex(p => p.id === dbP.id);
+        if (index !== -1) {
+          merged[index] = { ...merged[index], ...dbP };
+        } else {
+          merged.push(dbP);
+        }
+      });
+    }
+    return merged;
   }, [dbProducts]);
 
   const filteredProducts = useMemo(() => {
