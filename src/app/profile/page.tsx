@@ -38,7 +38,6 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Path: /users/{userId}/profile/{userId}
   const profileRef = useMemoFirebase(() => {
     if (!user || !db) return null;
     return doc(db, 'users', user.uid, 'profile', user.uid);
@@ -89,7 +88,7 @@ export default function ProfilePage() {
               {authMode === 'signin' ? 'Welcome Back' : 'Join Lumina'}
             </CardTitle>
             <CardDescription className="text-primary-foreground/80">
-              {authMode === 'signin' ? 'Sign in to your luxury account' : 'Register to start your journey'}
+              {authMode === 'signin' ? 'Sign in to your account' : 'Register for access'}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-6">
@@ -98,11 +97,11 @@ export default function ProfilePage() {
                 <Label htmlFor="email">Email Address</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input 
+                  <Input 
                     id="email" 
                     type="email" 
                     placeholder="name@example.com" 
-                    className="flex h-12 w-full rounded-xl border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="pl-10"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -112,37 +111,26 @@ export default function ProfilePage() {
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input 
+                  <Input 
                     id="password" 
                     type="password" 
                     placeholder="••••••••" 
-                    className="flex h-12 w-full rounded-xl border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="pl-10"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
               </div>
             </div>
-            
             <Button 
               className="w-full h-12 rounded-xl text-lg font-headline"
-              onClick={() => {
-                if (authMode === 'signin') {
-                  initiateEmailSignIn(auth, email, password);
-                } else {
-                  initiateEmailSignUp(auth, email, password);
-                }
-              }}
+              onClick={() => authMode === 'signin' ? initiateEmailSignIn(auth, email, password) : initiateEmailSignUp(auth, email, password)}
             >
               {authMode === 'signin' ? 'Sign In' : 'Create Account'}
             </Button>
-            
             <p className="text-center text-sm text-muted-foreground">
-              {authMode === 'signin' ? "Don't have an account?" : "Already have an account?"}{' '}
-              <button 
-                className="text-primary font-bold hover:underline"
-                onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}
-              >
+              {authMode === 'signin' ? "Need an account?" : "Already have an account?"}{' '}
+              <button className="text-primary font-bold hover:underline" onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}>
                 {authMode === 'signin' ? 'Sign Up' : 'Sign In'}
               </button>
             </p>
@@ -161,18 +149,17 @@ export default function ProfilePage() {
       createdAt: profileData?.createdAt || new Date().toISOString()
     }, { merge: true });
     setIsEditing(false);
-    toast({ title: "Profile Updated", description: "Your luxury details have been saved." });
+    toast({ title: "Profile Updated", description: "Your details have been saved." });
   };
 
   const handleMakeAdmin = () => {
     if (!user || !db) return;
-    const ref = doc(db, 'admins', user.uid);
-    setDocumentNonBlocking(ref, {
+    setDocumentNonBlocking(doc(db, 'admins', user.uid), {
       id: user.uid,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }, { merge: true });
-    toast({ title: "Admin Access Granted", description: "You can now access the Admin Command Center." });
+    toast({ title: "Admin Access Granted", description: "You now have access to settings." });
   };
 
   return (
@@ -180,121 +167,69 @@ export default function ProfilePage() {
       <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
         <div className="flex items-center gap-6">
           <Avatar className="w-24 h-24 border-4 border-white shadow-2xl">
-            <AvatarImage src={user.photoURL || ''} />
+            <AvatarImage src={user.photoURL || undefined} />
             <AvatarFallback className="bg-primary text-primary-foreground text-3xl font-headline">
               {formData.fullName?.charAt(0) || user.email?.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Lumina Guest'}</h1>
+              <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Member'}</h1>
               {adminData && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="w-3 h-3 mr-1" /> Admin</Badge>}
             </div>
             <p className="text-muted-foreground">{user.email}</p>
-            <Badge variant="secondary" className="mt-2 bg-accent/20 text-accent border-none">Lumina Member</Badge>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          {!adminData && (
-            <Button variant="outline" className="rounded-xl gap-2 h-11 px-6 border-accent text-accent hover:bg-accent/10" onClick={handleMakeAdmin}>
-              <ShieldCheck className="w-4 h-4" /> Become Admin
-            </Button>
-          )}
-          <Button variant="outline" className="rounded-xl gap-2 h-11 px-6 border-primary/20 hover:bg-primary/5" onClick={() => setIsEditing(!isEditing)}>
-            <Settings className="w-4 h-4" /> {isEditing ? 'Cancel' : 'Edit Profile'}
-          </Button>
-          <Button 
-            variant="ghost" 
-            className="rounded-xl h-11 px-6 text-destructive hover:text-destructive hover:bg-destructive/10"
-            onClick={() => signOut(auth)}
-          >
-            <LogOut className="w-4 h-4" /> Sign Out
-          </Button>
+          {!adminData && <Button variant="outline" className="rounded-xl gap-2 h-11 border-accent text-accent hover:bg-accent/10" onClick={handleMakeAdmin}>Become Admin</Button>}
+          <Button variant="outline" className="rounded-xl gap-2 h-11 border-primary/20" onClick={() => setIsEditing(!isEditing)}>{isEditing ? 'Cancel' : 'Edit Profile'}</Button>
+          <Button variant="ghost" className="rounded-xl h-11 text-destructive hover:bg-destructive/10" onClick={() => signOut(auth)}>Sign Out</Button>
         </div>
       </div>
 
       <Tabs defaultValue="overview" className="space-y-8">
-        <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-3 md:flex gap-1">
-          <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">Overview</TabsTrigger>
-          <TabsTrigger value="orders" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">Orders</TabsTrigger>
-          <TabsTrigger value="wishlist" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">Wishlist</TabsTrigger>
+        <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto flex gap-1">
+          <TabsTrigger value="overview" className="flex-1 md:flex-none rounded-xl px-8">Overview</TabsTrigger>
+          <TabsTrigger value="orders" className="flex-1 md:flex-none rounded-xl px-8">Orders</TabsTrigger>
+          <TabsTrigger value="wishlist" className="flex-1 md:flex-none rounded-xl px-8">Wishlist</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
           <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden">
-            <CardHeader className="border-b bg-secondary/20 px-8 py-8">
-              <CardTitle className="font-headline text-2xl">Profile Information</CardTitle>
-              <CardDescription>Keep your luxury preferences and contact info up to date.</CardDescription>
-            </CardHeader>
+            <CardHeader className="bg-secondary/20 p-8"><CardTitle className="font-headline text-2xl">Profile Info</CardTitle></CardHeader>
             <CardContent className="p-8 space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-3">
-                  <Label htmlFor="name" className="text-sm font-bold uppercase tracking-widest opacity-60">Full Name</Label>
-                  <Input 
-                    id="name" 
-                    value={formData.fullName} 
-                    disabled={!isEditing} 
-                    className="h-12 rounded-xl bg-secondary/10 border-none focus-visible:ring-primary"
-                    onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-                  />
+                  <Label className="opacity-60 uppercase text-xs font-bold">Full Name</Label>
+                  <Input value={formData.fullName} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none" onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
                 </div>
                 <div className="space-y-3">
-                  <Label htmlFor="phone" className="text-sm font-bold uppercase tracking-widest opacity-60">Phone Number</Label>
-                  <Input 
-                    id="phone" 
-                    placeholder="+1 (555) 000-0000" 
-                    disabled={!isEditing} 
-                    className="h-12 rounded-xl bg-secondary/10 border-none focus-visible:ring-primary"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                  />
+                  <Label className="opacity-60 uppercase text-xs font-bold">Phone</Label>
+                  <Input value={formData.phone} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
                 </div>
                 <div className="md:col-span-2 space-y-3">
-                  <Label htmlFor="address" className="text-sm font-bold uppercase tracking-widest opacity-60">Default Shipping Address</Label>
-                  <Input 
-                    id="address" 
-                    placeholder="123 Luxury Ave, Suite 400" 
-                    disabled={!isEditing} 
-                    className="h-12 rounded-xl bg-secondary/10 border-none focus-visible:ring-primary"
-                    value={formData.address}
-                    onChange={(e) => setFormData({...formData, address: e.target.value})}
-                  />
+                  <Label className="opacity-60 uppercase text-xs font-bold">Address</Label>
+                  <Input value={formData.address} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none" onChange={(e) => setFormData({...formData, address: e.target.value})} />
                 </div>
               </div>
-              {isEditing && (
-                <Button className="rounded-xl px-12 h-12 shadow-lg" onClick={handleUpdateProfile}>Save Changes</Button>
-              )}
+              {isEditing && <Button className="rounded-xl px-12 h-12" onClick={handleUpdateProfile}>Save Changes</Button>}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="orders">
           <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
-            <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto text-muted-foreground/30">
-              <Package className="w-10 h-10" />
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-headline font-bold">No Orders Yet</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto">Discover our collection and make your first acquisition.</p>
-            </div>
-            <Link href="/products">
-              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Explore Boutique</Button>
-            </Link>
+            <Package className="w-16 h-16 mx-auto opacity-20" />
+            <h3 className="text-2xl font-headline font-bold">No acquisitions yet</h3>
+            <Link href="/products"><Button variant="outline" className="rounded-xl h-11 px-8">Explore Boutique</Button></Link>
           </Card>
         </TabsContent>
 
         <TabsContent value="wishlist">
           <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
-            <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto text-muted-foreground/30">
-              <Heart className="w-10 h-10" />
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-headline font-bold">The Vault is Empty</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto">Save pieces you admire for later consideration.</p>
-            </div>
-            <Link href="/products">
-              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Browse Gems</Button>
-            </Link>
+            <Heart className="w-16 h-16 mx-auto opacity-20" />
+            <h3 className="text-2xl font-headline font-bold">Your vault is empty</h3>
+            <Link href="/products"><Button variant="outline" className="rounded-xl h-11 px-8">Browse Gems</Button></Link>
           </Card>
         </TabsContent>
       </Tabs>

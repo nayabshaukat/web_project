@@ -4,50 +4,28 @@
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
-  ShoppingBag, 
-  Users, 
   Plus, 
-  Settings, 
   Package, 
-  ArrowUpRight, 
   Search,
   Edit,
-  Trash2,
-  LayoutDashboard,
-  Box,
-  ClipboardList,
-  Image as ImageIcon,
-  Database,
   RefreshCw,
-  Lock,
-  Sparkles
+  Sparkles,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from 'recharts';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Product } from '@/context/cart-context';
-import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking, useUser, useDoc } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking, useUser, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
-import Link from 'next/link';
-
-const revenueData = [
-  { name: 'Jan', total: 4500 },
-  { name: 'Feb', total: 5200 },
-  { name: 'Mar', total: 4800 },
-  { name: 'Apr', total: 6100 },
-  { name: 'May', total: 5900 },
-  { name: 'Jun', total: 7500 },
-];
+import { PRODUCTS } from '@/app/lib/db-mock';
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('inventory');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -63,7 +41,6 @@ export default function AdminDashboard() {
   const { data: dbProducts, isLoading: isProductsLoading } = useCollection<Product>(productsRef);
 
   const productList = useMemo(() => {
-    // Merge mock products with database products. Database products (with your edits) take priority.
     const merged = [...PRODUCTS];
     if (dbProducts) {
       dbProducts.forEach(dbP => {
@@ -94,15 +71,6 @@ export default function AdminDashboard() {
     );
   }
 
-  // Prototype override: Allow access if user is logged in for testing
-  // if (!user || !adminData) { ... }
-
-  const handleDelete = (id: string) => {
-    const docRef = doc(db, 'products', id);
-    deleteDocumentNonBlocking(docRef);
-    toast({ title: "Product Deleted", description: "The item has been removed from inventory." });
-  };
-
   const openEditDialog = (product: Product) => {
     setEditingProduct({ ...product });
     setIsEditDialogOpen(true);
@@ -111,15 +79,13 @@ export default function AdminDashboard() {
   const handleUpdateProduct = () => {
     if (!editingProduct) return;
     const docRef = doc(db, 'products', editingProduct.id);
-    // This saves your custom image URL (e.g., from Supabase) to the database
     setDocumentNonBlocking(docRef, editingProduct, { merge: true });
     setIsEditDialogOpen(false);
     setEditingProduct(null);
-    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated with your new image.` });
+    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated.` });
   };
 
   const handleSeedData = () => {
-    // Only seed missing products to avoid overwriting your manual edits
     const existingIds = new Set(dbProducts?.map(p => p.id) || []);
     let addedCount = 0;
     
@@ -132,9 +98,9 @@ export default function AdminDashboard() {
     });
 
     if (addedCount > 0) {
-      toast({ title: "Catalog Synced", description: `Added ${addedCount} products to Firestore.` });
+      toast({ title: "Catalog Synced", description: `Added ${addedCount} missing products.` });
     } else {
-      toast({ title: "Already Synced", description: "All products are already in Firestore. Your edits are safe." });
+      toast({ title: "Already Synced", description: "Your custom images are safe." });
     }
   };
 
@@ -143,11 +109,11 @@ export default function AdminDashboard() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-1">
           <h1 className="text-4xl font-headline font-bold">Lumina Command Center</h1>
-          <p className="text-muted-foreground">Manage your luxury inventory. Edits here will show up on the home page.</p>
+          <p className="text-muted-foreground">Manage inventory and save your correct images from Supabase.</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl" onClick={handleSeedData}>
-            <RefreshCw className="w-4 h-4" /> Sync Missing Items
+            <RefreshCw className="w-4 h-4" /> Sync Catalog
           </Button>
         </div>
       </div>
@@ -182,7 +148,7 @@ export default function AdminDashboard() {
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <CardTitle className="font-headline">Product Inventory</CardTitle>
-                <CardDescription>Click the edit icon to change a product's image URL.</CardDescription>
+                <CardDescription>Edit products to update image URLs from your external storage.</CardDescription>
               </div>
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -213,8 +179,12 @@ export default function AdminDashboard() {
                         <tr key={p.id} className="hover:bg-secondary/20 transition-colors">
                           <td className="py-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-lg overflow-hidden relative bg-secondary">
-                                <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
+                              <div className="w-10 h-10 rounded-lg overflow-hidden relative bg-secondary flex items-center justify-center">
+                                {p.imageUrl ? (
+                                  <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
+                                ) : (
+                                  <ImageIcon className="w-4 h-4 text-muted-foreground" />
+                                )}
                               </div>
                               <span className="font-medium">{p.name}</span>
                             </div>
@@ -222,16 +192,9 @@ export default function AdminDashboard() {
                           <td className="py-4"><Badge variant="outline">{p.category}</Badge></td>
                           <td className="py-4 font-medium">${p.price.toLocaleString()}</td>
                           <td className="py-4 text-right">
-                            <div className="flex justify-end gap-2">
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8"
-                                onClick={() => openEditDialog(p)}
-                              >
-                                <Edit className="w-4 h-4" />
-                              </Button>
-                            </div>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(p)}>
+                              <Edit className="w-4 h-4" />
+                            </Button>
                           </td>
                         </tr>
                       ))}
@@ -244,12 +207,11 @@ export default function AdminDashboard() {
         </TabsContent>
       </Tabs>
 
-      {/* Edit Product Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Edit Product Details</DialogTitle>
-            <DialogDescription>Paste your correct image URL below to save it permanently.</DialogDescription>
+            <DialogDescription>Update information or paste your Supabase image URL below.</DialogDescription>
           </DialogHeader>
           {editingProduct && (
             <div className="grid gap-4 py-4">
@@ -266,25 +228,29 @@ export default function AdminDashboard() {
                 <Label htmlFor="edit-image" className="text-right">Image URL</Label>
                 <Input 
                   id="edit-image" 
-                  value={editingProduct.imageUrl} 
-                  placeholder="Paste Supabase URL here..."
+                  value={editingProduct.imageUrl || ''} 
+                  placeholder="Paste URL here..."
                   onChange={(e) => setEditingProduct({ ...editingProduct, imageUrl: e.target.value })}
                   className="col-span-3" 
                 />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <div className="col-start-2 col-span-3 flex gap-4 items-center">
-                  <div className="w-24 h-24 rounded-lg overflow-hidden border bg-secondary flex-shrink-0">
-                    <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                  <div className="w-24 h-24 rounded-lg overflow-hidden border bg-secondary flex-shrink-0 flex items-center justify-center">
+                    {editingProduct.imageUrl ? (
+                      <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                    )}
                   </div>
-                  <p className="text-xs text-muted-foreground italic">Preview of your correct image.</p>
+                  <p className="text-xs text-muted-foreground italic">Live preview of your image.</p>
                 </div>
               </div>
             </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
-            <Button type="submit" onClick={handleUpdateProduct}>Save Correct Image</Button>
+            <Button type="submit" onClick={handleUpdateProduct}>Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
