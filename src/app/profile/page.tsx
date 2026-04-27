@@ -35,7 +35,7 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Explicitly match the path in security rules: /users/{userId}/profile/{userId}
+  // Match the path: /users/{userId}/profile/{userId}
   const profileRef = useMemoFirebase(() => {
     if (!user || !db) return null;
     return doc(db, 'users', user.uid, 'profile', user.uid);
@@ -49,7 +49,6 @@ export default function ProfilePage() {
     address: ''
   });
 
-  // Update form data when profile is loaded
   useEffect(() => {
     if (profileData) {
       setFormData({

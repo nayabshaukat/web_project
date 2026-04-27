@@ -20,29 +20,11 @@ service cloud.firestore {
 
     /**
      * @description User data rules. 
-     * Explicitly matching the profile sub-collection path used in the app.
+     * Using a recursive match {allPaths=**} to ensure sub-collections (like profile)
+     * are correctly covered by the ownership check.
      */
-    match /users/{userId} {
+    match /users/{userId}/{allPaths=**} {
       allow read, write: if isOwner(userId) || isAdmin();
-      
-      match /profile/{profileId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
-
-      match /cartItems/{cartItemId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
-
-      match /orders/{orderId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-        match /orderItems/{itemId} {
-          allow read, write: if isOwner(userId) || isAdmin();
-        }
-      }
-
-      match /wishlistItems/{itemId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
     }
 
     /**

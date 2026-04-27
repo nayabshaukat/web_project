@@ -21,7 +21,7 @@ export default function HomePage() {
 
   /**
    * Merge Firestore products with mock defaults to ensure custom images (from Supabase URLs)
-   * override the default placeholders instantly.
+   * override the default placeholders instantly and permanently.
    */
   const allProducts = useMemo(() => {
     const merged = [...PRODUCTS];
@@ -114,27 +114,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Trust Markers */}
-      <section className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center border-y py-16 border-primary/10">
-          <div className="space-y-4">
-            <ShieldCheck className="w-10 h-10 mx-auto text-accent" />
-            <h3 className="text-xl font-bold font-headline">Certified Quality</h3>
-            <p className="text-muted-foreground font-light">Every gem and product is verified for authenticity and ethical sourcing.</p>
-          </div>
-          <div className="space-y-4">
-            <Star className="w-10 h-10 mx-auto text-accent" />
-            <h3 className="text-xl font-bold font-headline">Artisan Crafted</h3>
-            <p className="text-muted-foreground font-light">Hand-selected pieces from the world's most talented jewelry designers.</p>
-          </div>
-          <div className="space-y-4">
-            <Heart className="w-10 h-10 mx-auto text-accent" />
-            <h3 className="text-xl font-bold font-headline">Sustainably Made</h3>
-            <p className="text-muted-foreground font-light">Commitment to beauty that's kind to the planet and its people.</p>
-          </div>
-        </div>
-      </section>
-
       {/* AI Smart Picks */}
       <section className="container mx-auto px-4 space-y-12">
         <div className="flex items-end justify-between">
@@ -159,6 +138,27 @@ export default function HomePage() {
               <ProductCard key={product.id} product={product} />
             ))
           )}
+        </div>
+      </section>
+
+      {/* Trust Markers */}
+      <section className="container mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center border-y py-16 border-primary/10">
+          <div className="space-y-4">
+            <ShieldCheck className="w-10 h-10 mx-auto text-accent" />
+            <h3 className="text-xl font-bold font-headline">Certified Quality</h3>
+            <p className="text-muted-foreground font-light">Every gem and product is verified for authenticity and ethical sourcing.</p>
+          </div>
+          <div className="space-y-4">
+            <Star className="w-10 h-10 mx-auto text-accent" />
+            <h3 className="text-xl font-bold font-headline">Artisan Crafted</h3>
+            <p className="text-muted-foreground font-light">Hand-selected pieces from the world's most talented jewelry designers.</p>
+          </div>
+          <div className="space-y-4">
+            <Heart className="w-10 h-10 mx-auto text-accent" />
+            <h3 className="text-xl font-bold font-headline">Sustainably Made</h3>
+            <p className="text-muted-foreground font-light">Commitment to beauty that's kind to the planet and its people.</p>
+          </div>
         </div>
       </section>
 
