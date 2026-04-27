@@ -35,8 +35,12 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Fetch or create profile
-  const profileRef = useMemoFirebase(() => user ? doc(db, 'users', user.uid, 'profile', user.uid) : null, [db, user]);
+  // Use a stable reference for the profile document
+  const profileRef = useMemoFirebase(() => {
+    if (!user || !db) return null;
+    return doc(db, 'users', user.uid, 'profile', user.uid);
+  }, [db, user?.uid]);
+
   const { data: profileData, isLoading: isProfileLoading } = useDoc(profileRef);
 
   const [formData, setFormData] = useState({
@@ -45,6 +49,7 @@ export default function ProfilePage() {
     address: ''
   });
 
+  // Update form data when profile is loaded
   useEffect(() => {
     if (profileData) {
       setFormData({
@@ -55,7 +60,7 @@ export default function ProfilePage() {
     }
   }, [profileData]);
 
-  if (isUserLoading || isProfileLoading) {
+  if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
         <Sparkles className="w-10 h-10 animate-spin mx-auto text-accent mb-4" />
@@ -140,7 +145,7 @@ export default function ProfilePage() {
   }
 
   const handleUpdateProfile = () => {
-    if (!profileRef) return;
+    if (!profileRef || !user) return;
     setDocumentNonBlocking(profileRef, {
       ...formData,
       id: user.uid,
