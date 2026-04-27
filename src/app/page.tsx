@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Sparkles, Star, ShieldCheck, Heart } from 'lucide-react';
@@ -23,17 +24,22 @@ export default async function HomePage() {
   const recommendations = await getRecommendedProducts();
   const jewelryFeatured = PRODUCTS.filter(p => p.category === 'Jewelry').slice(0, 4);
 
+  const getPlaceholder = (id: string, fallback: string) => {
+    return PlaceHolderImages.find(img => img.id === id)?.imageUrl || fallback;
+  };
+
   return (
     <div className="space-y-24 pb-24">
       {/* Hero Section */}
       <section className="relative h-[700px] flex items-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
-            src={PlaceHolderImages.find(img => img.id === 'hero-jewelry')?.imageUrl || ''}
+            src={getPlaceholder('hero-jewelry', 'https://picsum.photos/seed/hero-fallback/1200/700')}
             alt="Hero background"
             fill
             className="object-cover brightness-[0.7]"
             priority
+            data-ai-hint="luxury jewelry"
           />
         </div>
         <div className="container mx-auto px-4 relative z-10 text-white space-y-8">
@@ -107,7 +113,13 @@ export default async function HomePage() {
       {/* Category Showcase */}
       <section className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8 h-[600px]">
         <Link href="/products?category=Jewelry" className="relative rounded-[2.5rem] overflow-hidden group">
-          <Image src={PlaceHolderImages.find(img => img.id === 'category-jewelry')?.imageUrl || ''} alt="Fine Jewelry" fill className="object-cover group-hover:scale-110 transition-transform duration-700 brightness-[0.8]" />
+          <Image 
+            src={getPlaceholder('category-jewelry', 'https://picsum.photos/seed/jewelry-cat/800/400')} 
+            alt="Fine Jewelry" 
+            fill 
+            className="object-cover group-hover:scale-110 transition-transform duration-700 brightness-[0.8]" 
+            data-ai-hint="gold jewelry"
+          />
           <div className="absolute inset-0 flex flex-col justify-end p-12 text-white bg-gradient-to-t from-black/60 to-transparent">
             <h3 className="text-4xl font-headline font-bold mb-3">Timeless Gems</h3>
             <p className="text-white/80 max-w-sm mb-6">Discover masterfully crafted pieces that tell your story.</p>
@@ -115,7 +127,13 @@ export default async function HomePage() {
           </div>
         </Link>
         <Link href="/products?category=Makeup" className="relative rounded-[2.5rem] overflow-hidden group">
-          <Image src={PlaceHolderImages.find(img => img.id === 'category-makeup')?.imageUrl || ''} alt="Makeup" fill className="object-cover group-hover:scale-110 transition-transform duration-700 brightness-[0.8]" />
+          <Image 
+            src={getPlaceholder('category-makeup', 'https://picsum.photos/seed/makeup-cat/800/400')} 
+            alt="Makeup" 
+            fill 
+            className="object-cover group-hover:scale-110 transition-transform duration-700 brightness-[0.8]" 
+            data-ai-hint="makeup cosmetics"
+          />
           <div className="absolute inset-0 flex flex-col justify-end p-12 text-white bg-gradient-to-t from-black/60 to-transparent">
             <h3 className="text-4xl font-headline font-bold mb-3">Modern Artistry</h3>
             <p className="text-white/80 max-w-sm mb-6">Professional grade cosmetics for every mood and occasion.</p>
