@@ -15,7 +15,8 @@ import {
   Trash2,
   LayoutDashboard,
   Box,
-  ClipboardList
+  ClipboardList,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -277,7 +278,13 @@ export default function AdminDashboard() {
                         <td className="py-4">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg overflow-hidden relative bg-secondary">
-                              <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
+                              {p.imageUrl ? (
+                                <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                                  <ImageIcon className="w-4 h-4" />
+                                </div>
+                              )}
                             </div>
                             <span className="font-medium">{p.name}</span>
                           </div>
@@ -383,7 +390,13 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-4 items-center gap-4">
                 <div className="col-start-2 col-span-3 flex gap-4 items-center">
                   <div className="w-20 h-20 rounded-lg overflow-hidden border bg-secondary flex-shrink-0">
-                    <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                    {editingProduct.imageUrl ? (
+                      <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <ImageIcon className="w-6 h-6" />
+                      </div>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">Preview of the current image URL.</p>
                 </div>
