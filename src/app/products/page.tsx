@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Suspense, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CATEGORIES, PRODUCTS } from '@/app/lib/db-mock';
 import { ProductCard } from '@/components/product-card';
 import { Input } from '@/components/ui/input';
@@ -14,10 +15,18 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
 
-export default function ProductsPage() {
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get('category');
+  
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(categoryParam);
   const [sort, setSort] = useState('newest');
+
+  // Sync state with URL parameter changes
+  useEffect(() => {
+    setSelectedCategory(categoryParam);
+  }, [categoryParam]);
 
   const db = useFirestore();
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
@@ -58,7 +67,7 @@ export default function ProductsPage() {
       <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
         <div className="space-y-2">
           <h1 className="text-4xl font-headline font-bold">Product Catalog</h1>
-          <p className="text-muted-foreground">Browse our curated collection of high-end essentials.</p>
+          <p className="text-muted-foreground">Browse our curated collection of luxury essentials.</p>
         </div>
 
         <div className="flex w-full md:w-auto items-center gap-3">
@@ -149,5 +158,13 @@ export default function ProductsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div className="container mx-auto px-4 py-24 text-center">Loading luxury catalog...</div>}>
+      <ProductsContent />
+    </Suspense>
   );
 }
