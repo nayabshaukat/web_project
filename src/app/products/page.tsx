@@ -2,23 +2,31 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
+import { CATEGORIES } from '@/app/lib/db-mock';
 import { ProductCard } from '@/components/product-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
+import { Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Product } from '@/context/cart-context';
 
 export default function ProductsPage() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sort, setSort] = useState('newest');
 
+  const db = useFirestore();
+  const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
+  const { data: productList, isLoading } = useCollection<Product>(productsRef);
+
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter(p => {
+    if (!productList) return [];
+    return productList.filter(p => {
       const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
                             p.description.toLowerCase().includes(search.toLowerCase());
       const matchesCategory = selectedCategory ? p.category === selectedCategory : true;
@@ -29,7 +37,7 @@ export default function ProductsPage() {
       if (sort === 'rating') return b.rating - a.rating;
       return 0;
     });
-  }, [search, selectedCategory, sort]);
+  }, [productList, search, selectedCategory, sort]);
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-10">
@@ -105,7 +113,12 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {filteredProducts.length > 0 ? (
+      {isLoading ? (
+        <div className="py-20 text-center flex flex-col items-center gap-4">
+          <Sparkles className="w-10 h-10 animate-spin text-accent" />
+          <p>Accessing the vault...</p>
+        </div>
+      ) : filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {filteredProducts.map(product => (
             <ProductCard key={product.id} product={product} />

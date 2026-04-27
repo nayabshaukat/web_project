@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
   ShoppingBag, 
@@ -9,26 +10,28 @@ import {
   Settings, 
   Package, 
   ArrowUpRight, 
-  ArrowDownRight,
   Search,
   Edit,
   Trash2,
   LayoutDashboard,
   Box,
   ClipboardList,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Database
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from 'recharts';
-import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Product } from '@/context/cart-context';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
 
 const revenueData = [
   { name: 'Jan', total: 4500 },
@@ -41,19 +44,26 @@ const revenueData = [
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
-  const [productList, setProductList] = useState(PRODUCTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
+  const db = useFirestore();
 
-  const filteredProducts = productList.filter(p => 
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    p.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
+  const { data: productList, isLoading } = useCollection<Product>(productsRef);
+
+  const filteredProducts = useMemo(() => {
+    if (!productList) return [];
+    return productList.filter(p => 
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      p.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [productList, searchQuery]);
 
   const handleDelete = (id: string) => {
-    setProductList(prev => prev.filter(p => p.id !== id));
+    const docRef = doc(db, 'products', id);
+    deleteDocumentNonBlocking(docRef);
     toast({ title: "Product Deleted", description: "The item has been removed from inventory." });
   };
 
@@ -64,10 +74,18 @@ export default function AdminDashboard() {
 
   const handleUpdateProduct = () => {
     if (!editingProduct) return;
-    setProductList(prev => prev.map(p => p.id === editingProduct.id ? editingProduct : p));
+    const docRef = doc(db, 'products', editingProduct.id);
+    updateDocumentNonBlocking(docRef, editingProduct);
     setIsEditDialogOpen(false);
     setEditingProduct(null);
     toast({ title: "Product Updated", description: `${editingProduct.name} has been updated successfully.` });
+  };
+
+  const handleSeedData = () => {
+    PRODUCTS.forEach(product => {
+      addDocumentNonBlocking(productsRef, product);
+    });
+    toast({ title: "Catalog Initialized", description: "Default luxury products have been added to Firestore." });
   };
 
   return (
@@ -77,9 +95,9 @@ export default function AdminDashboard() {
           <h1 className="text-4xl font-headline font-bold">Lumina Command Center</h1>
           <p className="text-muted-foreground">Manage your luxury inventory and track boutique performance.</p>
         </div>
-        <div className="flex gap-2 w-full md:w-auto">
-          <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl">
-            <Settings className="w-4 h-4" /> Settings
+        <div className="flex flex-wrap gap-2 w-full md:w-auto">
+          <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl" onClick={handleSeedData}>
+            <Database className="w-4 h-4" /> Initialize Catalog
           </Button>
           <Dialog>
             <DialogTrigger asChild>
@@ -130,13 +148,13 @@ export default function AdminDashboard() {
       <Tabs defaultValue="overview" className="space-y-8" onValueChange={setActiveTab}>
         <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-3 md:flex gap-1">
           <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <LayoutDashboard className="w-4 h-4 mr-2 hidden sm:inline" /> Overview
+            Overview
           </TabsTrigger>
           <TabsTrigger value="products" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <Box className="w-4 h-4 mr-2 hidden sm:inline" /> Inventory
+            Inventory
           </TabsTrigger>
           <TabsTrigger value="orders" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            <ClipboardList className="w-4 h-4 mr-2 hidden sm:inline" /> Orders
+            Orders
           </TabsTrigger>
         </TabsList>
 
@@ -182,8 +200,8 @@ export default function AdminDashboard() {
                 <Package className="w-4 h-4 text-accent" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold font-headline">${productList.reduce((acc, p) => acc + (p.price * p.stock), 0).toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground mt-1">{productList.length} unique references</p>
+                <div className="text-2xl font-bold font-headline">${(productList?.reduce((acc, p) => acc + (p.price * p.stock), 0) || 0).toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground mt-1">{productList?.length || 0} unique references</p>
               </CardContent>
             </Card>
           </div>
@@ -261,66 +279,70 @@ export default function AdminDashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b text-muted-foreground">
-                      <th className="text-left py-4 font-medium">Product</th>
-                      <th className="text-left py-4 font-medium">Category</th>
-                      <th className="text-left py-4 font-medium">Price</th>
-                      <th className="text-left py-4 font-medium">Stock</th>
-                      <th className="text-right py-4 font-medium">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {filteredProducts.map((p) => (
-                      <tr key={p.id} className="hover:bg-secondary/20 transition-colors">
-                        <td className="py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg overflow-hidden relative bg-secondary">
-                              {p.imageUrl ? (
-                                <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                                  <ImageIcon className="w-4 h-4" />
-                                </div>
-                              )}
-                            </div>
-                            <span className="font-medium">{p.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-4"><Badge variant="outline">{p.category}</Badge></td>
-                        <td className="py-4 font-medium">${p.price.toLocaleString()}</td>
-                        <td className="py-4">
-                          <span className={p.stock < 10 ? "text-destructive font-bold" : ""}>
-                            {p.stock} units
-                          </span>
-                        </td>
-                        <td className="py-4 text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-8 w-8"
-                              onClick={() => openEditDialog(p)}
-                            >
-                              <Edit className="w-4 h-4" />
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                              onClick={() => handleDelete(p.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </td>
+              {isLoading ? (
+                <div className="py-20 text-center">Loading luxury inventory...</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-muted-foreground">
+                        <th className="text-left py-4 font-medium">Product</th>
+                        <th className="text-left py-4 font-medium">Category</th>
+                        <th className="text-left py-4 font-medium">Price</th>
+                        <th className="text-left py-4 font-medium">Stock</th>
+                        <th className="text-right py-4 font-medium">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y">
+                      {filteredProducts.map((p) => (
+                        <tr key={p.id} className="hover:bg-secondary/20 transition-colors">
+                          <td className="py-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-lg overflow-hidden relative bg-secondary">
+                                {p.imageUrl ? (
+                                  <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                                    <ImageIcon className="w-4 h-4" />
+                                  </div>
+                                )}
+                              </div>
+                              <span className="font-medium">{p.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-4"><Badge variant="outline">{p.category}</Badge></td>
+                          <td className="py-4 font-medium">${p.price.toLocaleString()}</td>
+                          <td className="py-4">
+                            <span className={p.stock < 10 ? "text-destructive font-bold" : ""}>
+                              {p.stock} units
+                            </span>
+                          </td>
+                          <td className="py-4 text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-8 w-8"
+                                onClick={() => openEditDialog(p)}
+                              >
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                onClick={() => handleDelete(p.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

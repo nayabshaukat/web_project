@@ -1,32 +1,57 @@
 
+"use client";
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 import { ArrowRight, Sparkles, Star, ShieldCheck, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PRODUCTS } from '@/app/lib/db-mock';
 import { ProductCard } from '@/components/product-card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { aiProductRecommendations } from '@/ai/flows/ai-product-recommendations-flow';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Product } from '@/context/cart-context';
 
-async function getRecommendedProducts() {
-  try {
-    const res = await aiProductRecommendations({
-      availableProductsDetails: PRODUCTS,
-      numberOfRecommendations: 4,
-    });
-    return PRODUCTS.filter(p => res.recommendedProductIds.includes(p.id));
-  } catch (e) {
-    return PRODUCTS.slice(0, 4);
-  }
-}
+export default function HomePage() {
+  const [recommendations, setRecommendations] = useState<Product[]>([]);
+  const db = useFirestore();
+  const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
+  const { data: allProducts, isLoading } = useCollection<Product>(productsRef);
 
-export default async function HomePage() {
-  const recommendations = await getRecommendedProducts();
-  const jewelryFeatured = PRODUCTS.filter(p => p.category === 'Jewelry').slice(0, 4);
+  useEffect(() => {
+    async function fetchRecs() {
+      if (allProducts && allProducts.length > 0) {
+        try {
+          const res = await aiProductRecommendations({
+            availableProductsDetails: allProducts,
+            numberOfRecommendations: 4,
+          });
+          setRecommendations(allProducts.filter(p => res.recommendedProductIds.includes(p.id)));
+        } catch (e) {
+          setRecommendations(allProducts.slice(0, 4));
+        }
+      }
+    }
+    fetchRecs();
+  }, [allProducts]);
+
+  const jewelryFeatured = (allProducts || []).filter(p => p.category === 'Jewelry').slice(0, 4);
 
   const getPlaceholder = (id: string, fallback: string) => {
     return PlaceHolderImages.find(img => img.id === id)?.imageUrl || fallback;
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <Sparkles className="w-12 h-12 animate-pulse mx-auto text-accent" />
+          <p className="text-muted-foreground font-headline font-medium">Curating your experience...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-24 pb-24">
@@ -104,9 +129,15 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {recommendations.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {recommendations.length > 0 ? (
+            recommendations.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))
+          ) : (
+            (allProducts || []).slice(0, 4).map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))
+          )}
         </div>
       </section>
 
