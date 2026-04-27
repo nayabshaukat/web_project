@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -9,61 +10,61 @@
     {
       "id": "product-necklace",
       "description": "Diamond necklace close up",
-      "imageUrl": "https://picsum.photos/seed/necklace/600/600",
+      "imageUrl": "https://picsum.photos/seed/necklace-gold/600/600",
       "imageHint": "diamond necklace"
     },
     {
       "id": "product-lipstick",
       "description": "Red lipstick luxury packaging",
-      "imageUrl": "https://picsum.photos/seed/lipstick/600/600",
+      "imageUrl": "https://picsum.photos/seed/lipstick-red/600/600",
       "imageHint": "lipstick makeup"
     },
     {
       "id": "product-earrings",
       "description": "Pearl drop earrings",
-      "imageUrl": "https://picsum.photos/seed/earrings/600/600",
+      "imageUrl": "https://picsum.photos/seed/earrings-pearl/600/600",
       "imageHint": "pearl earrings"
     },
     {
       "id": "product-foundation",
       "description": "Liquid foundation bottle",
-      "imageUrl": "https://picsum.photos/seed/foundation/600/600",
+      "imageUrl": "https://picsum.photos/seed/foundation-makeup/600/600",
       "imageHint": "foundation makeup"
     },
     {
       "id": "product-ring",
       "description": "Gemstone ring on finger",
-      "imageUrl": "https://picsum.photos/seed/ring/600/600",
+      "imageUrl": "https://picsum.photos/seed/ring-gem/600/600",
       "imageHint": "gemstone ring"
     },
     {
       "id": "product-palette",
       "description": "Eyeshadow palette open",
-      "imageUrl": "https://picsum.photos/seed/palette/600/600",
+      "imageUrl": "https://picsum.photos/seed/palette-eye/600/600",
       "imageHint": "eyeshadow palette"
     },
     {
       "id": "product-bangle",
       "description": "Gold bangle on wrist",
-      "imageUrl": "https://picsum.photos/seed/bangle/600/600",
+      "imageUrl": "https://picsum.photos/seed/bangle-gold/600/600",
       "imageHint": "gold bangle"
     },
     {
       "id": "product-serum",
       "description": "Skincare serum bottle",
-      "imageUrl": "https://picsum.photos/seed/serum/600/600",
+      "imageUrl": "https://picsum.photos/seed/serum-skin/600/600",
       "imageHint": "skincare serum"
     },
     {
       "id": "category-jewelry",
       "description": "Fine jewelry selection",
-      "imageUrl": "https://picsum.photos/seed/cat-jewel/800/400",
+      "imageUrl": "https://picsum.photos/seed/cat-jewel-luxe/800/400",
       "imageHint": "gold jewelry"
     },
     {
       "id": "category-makeup",
       "description": "Professional makeup products",
-      "imageUrl": "https://picsum.photos/seed/cat-makeup/800/400",
+      "imageUrl": "https://picsum.photos/seed/cat-makeup-luxe/800/400",
       "imageHint": "makeup cosmetics"
     }
   ]

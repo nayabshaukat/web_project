@@ -1,23 +1,35 @@
 
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
   ShoppingBag, 
   Users, 
-  TrendingUp, 
-  DollarSign, 
   Plus, 
   Settings, 
   Package, 
   ArrowUpRight, 
-  ArrowDownRight 
+  ArrowDownRight,
+  Search,
+  Edit,
+  Trash2,
+  LayoutDashboard,
+  Box,
+  ClipboardList
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell, Line, LineChart, CartesianGrid } from 'recharts';
-import { PRODUCTS } from '@/app/lib/db-mock';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from 'recharts';
+import { PRODUCTS, CATEGORIES } from '@/app/lib/db-mock';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 
-const data = [
+const revenueData = [
   { name: 'Jan', total: 4500 },
   { name: 'Feb', total: 5200 },
   { name: 'Mar', total: 4800 },
@@ -27,127 +39,273 @@ const data = [
 ];
 
 export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [productList, setProductList] = useState(PRODUCTS);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { toast } = useToast();
+
+  const filteredProducts = productList.filter(p => 
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    p.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleDelete = (id: string) => {
+    setProductList(prev => prev.filter(p => p.id !== id));
+    toast({ title: "Product Deleted", description: "The item has been removed from inventory." });
+  };
+
   return (
     <div className="container mx-auto px-4 py-12 space-y-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-1">
-          <h1 className="text-4xl font-headline font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage your store inventory, orders, and sales metrics.</p>
+          <h1 className="text-4xl font-headline font-bold">Lumina Command Center</h1>
+          <p className="text-muted-foreground">Manage your luxury inventory and track boutique performance.</p>
         </div>
         <div className="flex gap-2 w-full md:w-auto">
           <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl">
             <Settings className="w-4 h-4" /> Settings
           </Button>
-          <Button size="lg" className="flex-1 md:flex-none gap-2 rounded-xl">
-            <Plus className="w-4 h-4" /> Add Product
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button size="lg" className="flex-1 md:flex-none gap-2 rounded-xl">
+                <Plus className="w-4 h-4" /> Add Product
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle>Add New Luxury Item</DialogTitle>
+                <DialogDescription>Enter the details for the new product to add it to the catalog.</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="name" className="text-right">Name</Label>
+                  <Input id="name" placeholder="Item name" className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="category" className="text-right">Category</Label>
+                  <Select>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Select Category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map(cat => (
+                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="price" className="text-right">Price ($)</Label>
+                  <Input id="price" type="number" placeholder="0.00" className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="image" className="text-right">Image URL</Label>
+                  <Input id="image" placeholder="https://picsum.photos/..." className="col-span-3" />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" onClick={() => toast({ title: "Success", description: "New product added to catalog." })}>Save Product</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="border-none shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">$45,231.89</div>
-            <p className="text-xs text-green-500 flex items-center gap-1 mt-1">
-              <ArrowUpRight className="w-3 h-3" /> +20.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-            <Users className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">+2,350</div>
-            <p className="text-xs text-green-500 flex items-center gap-1 mt-1">
-              <ArrowUpRight className="w-3 h-3" /> +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Orders</CardTitle>
-            <ShoppingBag className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">+1,203</div>
-            <p className="text-xs text-red-500 flex items-center gap-1 mt-1">
-              <ArrowDownRight className="w-3 h-3" /> -4.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Stock Value</CardTitle>
-            <Package className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">$12,450</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {PRODUCTS.length} active products
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <Tabs defaultValue="overview" className="space-y-8" onValueChange={setActiveTab}>
+        <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-3 md:flex gap-1">
+          <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <LayoutDashboard className="w-4 h-4 mr-2 hidden sm:inline" /> Overview
+          </TabsTrigger>
+          <TabsTrigger value="products" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <Box className="w-4 h-4 mr-2 hidden sm:inline" /> Inventory
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <ClipboardList className="w-4 h-4 mr-2 hidden sm:inline" /> Orders
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="grid grid-cols-1 lg:grid-cols-7 gap-6">
-        <Card className="lg:col-span-4 border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="font-headline">Revenue Overview</CardTitle>
-          </CardHeader>
-          <CardContent className="h-[300px] sm:h-[400px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data}>
-                <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
-                <Tooltip 
-                  cursor={{ fill: 'transparent' }}
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                />
-                <Bar dataKey="total" radius={[4, 4, 0, 0]}>
-                  {data.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={index === data.length - 1 ? 'hsl(var(--accent))' : 'hsl(var(--primary))'} />
+        <TabsContent value="overview" className="space-y-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="border-none shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                <ShoppingBag className="w-4 h-4 text-accent" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold font-headline">$124,531.89</div>
+                <p className="text-xs text-green-500 flex items-center gap-1 mt-1">
+                  <ArrowUpRight className="w-3 h-3" /> +12.5% from last month
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-none shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+                <Users className="w-4 h-4 text-accent" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold font-headline">+4,230</div>
+                <p className="text-xs text-green-500 flex items-center gap-1 mt-1">
+                  <ArrowUpRight className="w-3 h-3" /> +8.1% from last month
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-none shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Monthly Orders</CardTitle>
+                <ClipboardList className="w-4 h-4 text-accent" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold font-headline">842</div>
+                <p className="text-xs text-muted-foreground mt-1">Average $148 per order</p>
+              </CardContent>
+            </Card>
+            <Card className="border-none shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Stock Value</CardTitle>
+                <Package className="w-4 h-4 text-accent" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold font-headline">${productList.reduce((acc, p) => acc + (p.price * p.stock), 0).toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground mt-1">{productList.length} unique references</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-7 gap-6">
+            <Card className="lg:col-span-4 border-none shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-headline">Sales Analytics</CardTitle>
+              </CardHeader>
+              <CardContent className="h-[300px] sm:h-[400px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={revenueData}>
+                    <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                    <Tooltip 
+                      cursor={{ fill: 'transparent' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    />
+                    <Bar dataKey="total" radius={[4, 4, 0, 0]}>
+                      {revenueData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={index === revenueData.length - 1 ? 'hsl(var(--accent))' : 'hsl(var(--primary))'} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-3 border-none shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-headline">Recent Activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-8">
+                  {[
+                    { user: 'Isabella Ross', amount: '+$2,499.00', status: 'Shipped', initials: 'IR' },
+                    { user: 'Liam Thorne', amount: '+$124.00', status: 'Pending', initials: 'LT' },
+                    { user: 'Sofia Vergara', amount: '+$580.00', status: 'Processing', initials: 'SV' },
+                    { user: 'Noah James', amount: '+$2,100.00', status: 'Delivered', initials: 'NJ' },
+                    { user: 'Emma Stone', amount: '+$32.00', status: 'Delivered', initials: 'ES' },
+                  ].map((order, i) => (
+                    <div key={i} className="flex items-center">
+                      <div className="h-9 w-9 rounded-full bg-secondary flex items-center justify-center text-xs font-medium">
+                        {order.initials}
+                      </div>
+                      <div className="ml-4 space-y-1">
+                        <p className="text-sm font-medium leading-none">{order.user}</p>
+                        <p className="text-xs text-muted-foreground">{order.status}</p>
+                      </div>
+                      <div className="ml-auto font-medium text-sm">{order.amount}</div>
+                    </div>
                   ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-3 border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="font-headline">Recent Orders</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-8">
-              {[
-                { user: 'Olivia Martin', amount: '+$1,999.00', status: 'Delivered', initials: 'OM' },
-                { user: 'Jackson Lee', amount: '+$39.00', status: 'Pending', initials: 'JL' },
-                { user: 'Isabella Nguyen', amount: '+$299.00', status: 'Processing', initials: 'IN' },
-                { user: 'William Kim', amount: '+$99.00', status: 'Delivered', initials: 'WK' },
-                { user: 'Sofia Davis', amount: '+$39.00', status: 'Delivered', initials: 'SD' },
-              ].map((order, i) => (
-                <div key={i} className="flex items-center">
-                  <div className="h-9 w-9 rounded-full bg-secondary flex items-center justify-center text-xs font-medium">
-                    {order.initials}
-                  </div>
-                  <div className="ml-4 space-y-1">
-                    <p className="text-sm font-medium leading-none">{order.user}</p>
-                    <p className="text-xs text-muted-foreground">{order.status}</p>
-                  </div>
-                  <div className="ml-auto font-medium text-sm">{order.amount}</div>
                 </div>
-              ))}
-            </div>
-            <Button variant="ghost" className="w-full mt-6 text-accent">View all orders</Button>
-          </CardContent>
-        </Card>
-      </div>
+                <Button variant="ghost" className="w-full mt-6 text-accent">View all transactions</Button>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="products" className="space-y-6">
+          <Card className="border-none shadow-sm">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <CardTitle className="font-headline">Product Inventory</CardTitle>
+                <CardDescription>Manage your product images, prices, and stock levels.</CardDescription>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Filter items..." 
+                  className="pl-10"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-muted-foreground">
+                      <th className="text-left py-4 font-medium">Product</th>
+                      <th className="text-left py-4 font-medium">Category</th>
+                      <th className="text-left py-4 font-medium">Price</th>
+                      <th className="text-left py-4 font-medium">Stock</th>
+                      <th className="text-right py-4 font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {filteredProducts.map((p) => (
+                      <tr key={p.id} className="hover:bg-secondary/20 transition-colors">
+                        <td className="py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg overflow-hidden relative bg-secondary">
+                              <img src={p.imageUrl} alt={p.name} className="object-cover w-full h-full" />
+                            </div>
+                            <span className="font-medium">{p.name}</span>
+                          </div>
+                        </td>
+                        <td className="py-4"><Badge variant="outline">{p.category}</Badge></td>
+                        <td className="py-4 font-medium">${p.price.toLocaleString()}</td>
+                        <td className="py-4">
+                          <span className={p.stock < 10 ? "text-destructive font-bold" : ""}>
+                            {p.stock} units
+                          </span>
+                        </td>
+                        <td className="py-4 text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              onClick={() => handleDelete(p.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="orders">
+          <Card className="border-none shadow-sm py-20 text-center space-y-4">
+            <ClipboardList className="w-12 h-12 mx-auto text-muted-foreground/50" />
+            <h3 className="text-xl font-headline font-bold">Order Management Coming Soon</h3>
+            <p className="text-muted-foreground max-w-xs mx-auto text-sm">We are currently integrating the real-time fulfillment tracker.</p>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
