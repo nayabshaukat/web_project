@@ -62,8 +62,8 @@ export default function ProfilePage() {
 
   if (isUserLoading || (user && isProfileLoading)) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center">
-        <Sparkles className="w-10 h-10 animate-spin mx-auto text-accent mb-4" />
+      <div className="container mx-auto px-4 py-20 text-center flex flex-col items-center gap-4">
+        <Sparkles className="w-12 h-12 animate-pulse text-accent" />
         <p className="font-headline font-medium">Accessing your luxury suite...</p>
       </div>
     );
