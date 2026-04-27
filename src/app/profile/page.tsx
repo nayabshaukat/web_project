@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import { doc } from 'firebase/firestore';
 import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { signOut } from 'firebase/auth';
+import Link from 'next/link';
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -97,11 +98,11 @@ export default function ProfilePage() {
                 <Label htmlFor="email">Email Address</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input 
+                  <input 
                     id="email" 
                     type="email" 
                     placeholder="name@example.com" 
-                    className="pl-10 h-12 rounded-xl"
+                    className="flex h-12 w-full rounded-xl border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -111,11 +112,11 @@ export default function ProfilePage() {
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input 
+                  <input 
                     id="password" 
                     type="password" 
                     placeholder="••••••••" 
-                    className="pl-10 h-12 rounded-xl"
+                    className="flex h-12 w-full rounded-xl border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
