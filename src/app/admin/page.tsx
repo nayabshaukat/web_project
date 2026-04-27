@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -16,7 +17,8 @@ import {
   Box,
   ClipboardList,
   Image as ImageIcon,
-  Database
+  Database,
+  RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +55,7 @@ export default function AdminDashboard() {
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
   const productList = useMemo(() => {
-    // If DB is empty, show the mock products in the admin panel so user can manage them
+    // If DB has data, prefer it. If empty, show mock data.
     return (dbProducts && dbProducts.length > 0) ? dbProducts : PRODUCTS;
   }, [dbProducts]);
 
@@ -85,13 +87,23 @@ export default function AdminDashboard() {
   };
 
   const handleSeedData = () => {
+    // We only seed products that don't exist yet to prevent overwriting user edits
+    const existingIds = new Set(dbProducts?.map(p => p.id) || []);
+    
+    let addedCount = 0;
     PRODUCTS.forEach(product => {
-      const docRef = doc(db, 'products', product.id);
-      // Use setDocumentNonBlocking with merge: true to avoid overwriting existing fields 
-      // if you just want to ensure the product list exists
-      setDocumentNonBlocking(docRef, product, { merge: true });
+      if (!existingIds.has(product.id)) {
+        const docRef = doc(db, 'products', product.id);
+        setDocumentNonBlocking(docRef, product, { merge: true });
+        addedCount++;
+      }
     });
-    toast({ title: "Catalog Initialized", description: "Default luxury products have been synced to Firestore." });
+
+    if (addedCount > 0) {
+      toast({ title: "Catalog Updated", description: `Added ${addedCount} missing luxury products to your database.` });
+    } else {
+      toast({ title: "Catalog Up-to-date", description: "All default products are already in your database." });
+    }
   };
 
   return (
@@ -103,7 +115,7 @@ export default function AdminDashboard() {
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl" onClick={handleSeedData}>
-            <Database className="w-4 h-4" /> Sync Mock Catalog
+            <RefreshCw className="w-4 h-4" /> Sync Missing Items
           </Button>
           <Dialog>
             <DialogTrigger asChild>
@@ -202,7 +214,7 @@ export default function AdminDashboard() {
                 <Package className="w-4 h-4 text-accent" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold font-headline">${(productList?.reduce((acc, p) => acc + (p.price * p.stock), 0) || 0).toLocaleString()}</div>
+                <div className="text-2xl font-bold font-headline">${(productList?.reduce((acc, p) => acc + (p.price * (p.stock || 0)), 0) || 0).toLocaleString()}</div>
                 <p className="text-xs text-muted-foreground mt-1">{productList?.length || 0} unique references</p>
               </CardContent>
             </Card>
@@ -315,8 +327,8 @@ export default function AdminDashboard() {
                           <td className="py-4"><Badge variant="outline">{p.category}</Badge></td>
                           <td className="py-4 font-medium">${p.price.toLocaleString()}</td>
                           <td className="py-4">
-                            <span className={p.stock < 10 ? "text-destructive font-bold" : ""}>
-                              {p.stock} units
+                            <span className={(p.stock || 0) < 10 ? "text-destructive font-bold" : ""}>
+                              {p.stock || 0} units
                             </span>
                           </td>
                           <td className="py-4 text-right">
@@ -363,7 +375,7 @@ export default function AdminDashboard() {
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Edit Luxury Item</DialogTitle>
-            <DialogDescription>Modify the details of this item in your boutique collection.</DialogDescription>
+            <DialogDescription>Modify the details of this item in your boutique collection. Changes are saved to your database.</DialogDescription>
           </DialogHeader>
           {editingProduct && (
             <div className="grid gap-4 py-4">
@@ -422,7 +434,7 @@ export default function AdminDashboard() {
                       </div>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">Preview of the current image URL.</p>
+                  <p className="text-xs text-muted-foreground">Live preview of your custom image URL.</p>
                 </div>
               </div>
             </div>
