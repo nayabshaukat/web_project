@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, Suspense, useEffect } from 'react';
@@ -6,16 +7,18 @@ import { CATEGORIES, PRODUCTS } from '@/app/lib/db-mock';
 import { ProductCard } from '@/components/product-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Search, SlidersHorizontal, Sparkles, Lock, ArrowRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
+import Link from 'next/link';
 
 function ProductsContent() {
+  const { user, isUserLoading } = useUser();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
   
@@ -23,7 +26,6 @@ function ProductsContent() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(categoryParam);
   const [sort, setSort] = useState('newest');
 
-  // Sync state with URL parameter changes
   useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
@@ -32,7 +34,6 @@ function ProductsContent() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
-  // Merge Firestore products with mock defaults to prioritize custom images
   const productList = useMemo(() => {
     const merged = [...PRODUCTS];
     if (dbProducts) {
@@ -61,6 +62,21 @@ function ProductsContent() {
       return 0;
     });
   }, [productList, search, selectedCategory, sort]);
+
+  if (isUserLoading) return <div className="py-24 text-center">Loading boutique...</div>;
+
+  if (!user) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-6">
+        <Lock className="w-12 h-12 text-primary" />
+        <h2 className="text-3xl font-headline font-bold">Sign In Required</h2>
+        <p className="text-muted-foreground max-w-sm">Please sign in to browse our exclusive collections of jewelry and beauty.</p>
+        <Link href="/profile">
+          <Button className="rounded-xl px-8 h-12 gap-2">Sign In Now <ArrowRight className="w-4 h-4" /></Button>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-12 space-y-10">

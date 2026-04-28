@@ -4,21 +4,21 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, Sparkles, Star, ShieldCheck, Heart } from 'lucide-react';
+import { ArrowRight, Sparkles, Star, ShieldCheck, Heart, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/product-card';
 import { aiProductRecommendations } from '@/ai/flows/ai-product-recommendations-flow';
-import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
 import { PRODUCTS } from '@/app/lib/db-mock';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function HomePage() {
+  const { user, isUserLoading } = useUser();
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const db = useFirestore();
 
-  // Site Configuration (Hero Image)
   const configRef = useMemoFirebase(() => doc(db, 'siteConfig', 'hero'), [db]);
   const { data: configData } = useDoc(configRef);
 
@@ -42,7 +42,7 @@ export default function HomePage() {
 
   useEffect(() => {
     async function fetchRecs() {
-      if (allProducts && allProducts.length > 0) {
+      if (user && allProducts && allProducts.length > 0) {
         try {
           const res = await aiProductRecommendations({
             availableProductsDetails: allProducts,
@@ -57,7 +57,7 @@ export default function HomePage() {
       }
     }
     fetchRecs();
-  }, [allProducts]);
+  }, [allProducts, user]);
 
   const getPlaceholder = (id: string, fallback: string) => {
     const found = PlaceHolderImages.find(img => img.id === id);
@@ -65,18 +65,36 @@ export default function HomePage() {
   };
 
   const heroImage = useMemo(() => {
-    // Priority: Firestore Config > Placeholder File > Hardcoded Fallback
     if (configData?.heroImageUrl) return configData.heroImageUrl;
     return getPlaceholder('hero-jewelry', 'https://picsum.photos/seed/jewelry-hero/1200/600');
   }, [configData]);
 
-  if (isLoading && (!dbProducts || dbProducts.length === 0)) {
+  if (isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
           <Sparkles className="w-12 h-12 animate-pulse mx-auto text-accent" />
           <p className="text-muted-foreground font-headline font-medium">Loading your luxury boutique...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 text-center space-y-8">
+        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+          <Lock className="w-10 h-10" />
+        </div>
+        <div className="space-y-4 max-w-lg">
+          <h1 className="text-5xl font-headline font-bold">Access Restricted</h1>
+          <p className="text-xl text-muted-foreground">Lumina is an exclusive boutique experience. Please sign in or create an account to view our curated collection of gems and beauty.</p>
+        </div>
+        <Link href="/profile">
+          <Button size="lg" className="h-14 px-12 rounded-full text-lg gap-2 shadow-xl">
+            Get Started <ArrowRight className="w-5 h-5" />
+          </Button>
+        </Link>
       </div>
     );
   }

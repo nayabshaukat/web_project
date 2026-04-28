@@ -13,15 +13,13 @@ import {
   User as UserIcon, 
   Package, 
   Heart, 
-  Settings, 
   LogOut, 
   Sparkles,
   Mail,
   Lock,
-  ShieldCheck
+  ArrowRight
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from '@/components/ui/badge';
 import { doc } from 'firebase/firestore';
 import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { signOut } from 'firebase/auth';
@@ -43,13 +41,7 @@ export default function ProfilePage() {
     return doc(db, 'users', user.uid, 'profile', user.uid);
   }, [db, user?.uid]);
 
-  const adminRef = useMemoFirebase(() => {
-    if (!user || !db) return null;
-    return doc(db, 'admins', user.uid);
-  }, [db, user?.uid]);
-
   const { data: profileData, isLoading: isProfileLoading } = useDoc(profileRef);
-  const { data: adminData } = useDoc(adminRef);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -152,16 +144,6 @@ export default function ProfilePage() {
     toast({ title: "Profile Updated", description: "Your luxury details have been saved." });
   };
 
-  const handleMakeAdmin = () => {
-    if (!user || !db) return;
-    setDocumentNonBlocking(doc(db, 'admins', user.uid), {
-      id: user.uid,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
-    toast({ title: "Admin Access Granted", description: "You now have access to save correct image URLs." });
-  };
-
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 space-y-12">
       <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
@@ -173,15 +155,11 @@ export default function ProfilePage() {
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Member'}</h1>
-              {adminData && <Badge className="bg-accent text-accent-foreground rounded-full"><ShieldCheck className="w-3 h-3 mr-1" /> Admin</Badge>}
-            </div>
+            <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Member'}</h1>
             <p className="text-muted-foreground">{user.email}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          {!adminData && <Button variant="outline" className="rounded-xl gap-2 h-11 border-accent text-accent hover:bg-accent/10" onClick={handleMakeAdmin}>Become Admin</Button>}
           <Button variant="outline" className="rounded-xl gap-2 h-11 border-primary/20" onClick={() => setIsEditing(!isEditing)}>{isEditing ? 'Cancel' : 'Edit Profile'}</Button>
           <Button variant="ghost" className="rounded-xl h-11 text-destructive hover:bg-destructive/10" onClick={() => signOut(auth)}>Sign Out</Button>
         </div>

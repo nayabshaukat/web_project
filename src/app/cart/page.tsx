@@ -3,14 +3,31 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Trash2, Plus, Minus, ArrowLeft, ShoppingBag, CreditCard, ShieldCheck } from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowLeft, ShoppingBag, CreditCard, ShieldCheck, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/cart-context';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent } from '@/components/ui/card';
+import { useUser } from '@/firebase';
 
 export default function CartPage() {
+  const { user, isUserLoading } = useUser();
   const { cart, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
+
+  if (isUserLoading) return <div className="py-24 text-center">Loading your cart...</div>;
+
+  if (!user) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-6">
+        <Lock className="w-12 h-12 text-primary" />
+        <h2 className="text-3xl font-headline font-bold">Access Denied</h2>
+        <p className="text-muted-foreground max-w-sm">Please sign in to access your personal shopping cart and finalize your acquisitions.</p>
+        <Link href="/profile">
+          <Button className="rounded-xl px-8 h-12">Sign In</Button>
+        </Link>
+      </div>
+    );
+  }
 
   if (cart.length === 0) {
     return (
@@ -19,7 +36,7 @@ export default function CartPage() {
           <ShoppingBag className="w-12 h-12" />
         </div>
         <h1 className="text-3xl font-headline font-bold">Your cart is empty</h1>
-        <p className="text-muted-foreground max-w-sm mx-auto">Looks like you haven't added anything to your cart yet. Let's find you some amazing smart products!</p>
+        <p className="text-muted-foreground max-w-sm mx-auto">Looks like you haven't added anything to your cart yet. Let's find you some amazing pieces!</p>
         <Link href="/products" className="block">
           <Button size="lg" className="rounded-2xl h-12 px-8">Start Shopping</Button>
         </Link>
@@ -125,7 +142,7 @@ export default function CartPage() {
                 <ShieldCheck className="w-4 h-4 text-green-600" />
                 Secure Payment Processing
               </div>
-              <p>By proceeding, you agree to AuraCart's Terms of Service and Privacy Policy.</p>
+              <p>By proceeding, you agree to Lumina's Terms of Service and Privacy Policy.</p>
             </div>
           </Card>
         </div>

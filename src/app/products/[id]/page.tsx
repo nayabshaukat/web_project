@@ -1,8 +1,9 @@
+
 "use client";
 
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
-import { Star, ShieldCheck, Truck, RefreshCw, ShoppingCart, Sparkles, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Star, ShieldCheck, Truck, RefreshCw, Sparkles, ThumbsUp, ThumbsDown, Lock, ArrowRight } from 'lucide-react';
 import { PRODUCTS, REVIEWS } from '@/app/lib/db-mock';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,11 +11,13 @@ import { Separator } from '@/components/ui/separator';
 import { summarizeProductReviews } from '@/ai/flows/product-review-summarizer';
 import { AddToCartButton } from './add-to-cart-button';
 import { useMemo, useState, useEffect } from 'react';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
+import Link from 'next/link';
 
 export default function ProductDetailPage() {
+  const { user, isUserLoading } = useUser();
   const params = useParams();
   const id = params.id as string;
   const [summary, setSummary] = useState<{ consensus: string; pros: string[]; cons: string[] } | null>(null);
@@ -31,19 +34,36 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     async function fetchSummary() {
-      try {
-        const res = await summarizeProductReviews({ reviews: REVIEWS });
-        setSummary(res);
-      } catch (e) {
-        setSummary({
-          consensus: "Customer consensus is generally positive with focus on build quality and aesthetics.",
-          pros: ["Build Quality", "Design", "User Experience"],
-          cons: ["Shipping Speed"]
-        });
+      if (user) {
+        try {
+          const res = await summarizeProductReviews({ reviews: REVIEWS });
+          setSummary(res);
+        } catch (e) {
+          setSummary({
+            consensus: "Customer consensus is generally positive with focus on build quality and aesthetics.",
+            pros: ["Build Quality", "Design", "User Experience"],
+            cons: ["Shipping Speed"]
+          });
+        }
       }
     }
     fetchSummary();
-  }, []);
+  }, [user]);
+
+  if (isUserLoading) return <div className="p-20 text-center">Loading luxury details...</div>;
+
+  if (!user) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-6">
+        <Lock className="w-12 h-12 text-primary" />
+        <h2 className="text-3xl font-headline font-bold">Exclusive Content</h2>
+        <p className="text-muted-foreground max-w-sm">Detailed product insights and AI-powered reviews are reserved for our members. Please sign in to continue.</p>
+        <Link href="/profile">
+          <Button className="rounded-xl px-8 h-12 gap-2">Sign In <ArrowRight className="w-4 h-4" /></Button>
+        </Link>
+      </div>
+    );
+  }
 
   if (!product && !isLoading) return notFound();
   if (!product || !summary) return <div className="p-20 text-center">Loading luxury details...</div>;
