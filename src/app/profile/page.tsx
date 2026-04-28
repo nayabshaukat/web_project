@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { doc } from 'firebase/firestore';
-import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { signOut } from 'firebase/auth';
 import Link from 'next/link';
 
@@ -32,9 +31,6 @@ export default function ProfilePage() {
   const { toast } = useToast();
   
   const [isEditing, setIsEditing] = useState(false);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
 
   const profileRef = useMemoFirebase(() => {
     if (!user || !db) return null;
@@ -61,75 +57,19 @@ export default function ProfilePage() {
 
   if (isUserLoading || (user && isProfileLoading)) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center flex flex-col items-center gap-4">
-        <Sparkles className="w-12 h-12 animate-pulse text-accent" />
-        <p className="font-headline font-medium">Accessing your luxury suite...</p>
+      <div className="container mx-auto px-4 py-24 text-center flex flex-col items-center gap-6">
+        <Sparkles className="w-16 h-16 animate-pulse text-accent" />
+        <p className="font-headline text-2xl">Accessing your luxury suite...</p>
       </div>
     );
   }
 
+  // If no user, redirecting back to home which handles the auth gate
   if (!user) {
-    return (
-      <div className="container mx-auto px-4 py-24 flex justify-center">
-        <Card className="w-full max-w-md border-none shadow-2xl rounded-[2rem] overflow-hidden">
-          <CardHeader className="bg-primary text-primary-foreground text-center py-10">
-            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md">
-              <UserIcon className="w-8 h-8" />
-            </div>
-            <CardTitle className="text-3xl font-headline font-bold">
-              {authMode === 'signin' ? 'Welcome Back' : 'Join Lumina'}
-            </CardTitle>
-            <CardDescription className="text-primary-foreground/80">
-              {authMode === 'signin' ? 'Sign in to your boutique account' : 'Register for luxury access'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-8 space-y-6">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="name@example.com" 
-                    className="pl-10 rounded-xl"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input 
-                    id="password" 
-                    type="password" 
-                    placeholder="••••••••" 
-                    className="pl-10 rounded-xl"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-              </div>
-            </div>
-            <Button 
-              className="w-full h-12 rounded-xl text-lg font-headline"
-              onClick={() => authMode === 'signin' ? initiateEmailSignIn(auth, email, password) : initiateEmailSignUp(auth, email, password)}
-            >
-              {authMode === 'signin' ? 'Sign In' : 'Create Account'}
-            </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              {authMode === 'signin' ? "Need an account?" : "Already have an account?"}{' '}
-              <button className="text-primary font-bold hover:underline" onClick={() => setAuthMode(authMode === 'signin' ? 'signup' : 'signin')}>
-                {authMode === 'signin' ? 'Sign Up' : 'Sign In'}
-              </button>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    useEffect(() => {
+      window.location.href = '/';
+    }, []);
+    return null;
   }
 
   const handleUpdateProfile = () => {
@@ -145,82 +85,93 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-20 space-y-12">
-      <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
-        <div className="flex items-center gap-6">
-          <Avatar className="w-24 h-24 border-4 border-white shadow-2xl">
+    <div className="container mx-auto px-4 py-16 md:py-24 space-y-16">
+      <div className="flex flex-col md:flex-row gap-10 items-start md:items-center justify-between border-b pb-12 border-primary/5">
+        <div className="flex items-center gap-8">
+          <Avatar className="w-32 h-32 border-4 border-white shadow-2xl">
             <AvatarImage src={user.photoURL || undefined} />
-            <AvatarFallback className="bg-primary text-primary-foreground text-3xl font-headline">
+            <AvatarFallback className="bg-primary text-primary-foreground text-4xl font-headline">
               {formData.fullName?.charAt(0) || user.email?.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div className="space-y-1">
-            <h1 className="text-4xl font-headline font-bold">{formData.fullName || 'Member'}</h1>
-            <p className="text-muted-foreground">{user.email}</p>
+          <div className="space-y-2">
+            <h1 className="text-5xl font-headline font-bold">{formData.fullName || 'Valued Member'}</h1>
+            <p className="text-xl text-muted-foreground font-light">{user.email}</p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" className="rounded-xl gap-2 h-11 border-primary/20" onClick={() => setIsEditing(!isEditing)}>{isEditing ? 'Cancel' : 'Edit Profile'}</Button>
-          <Button variant="ghost" className="rounded-xl h-11 text-destructive hover:bg-destructive/10" onClick={() => signOut(auth)}>Sign Out</Button>
+        <div className="flex flex-wrap gap-4">
+          <Button variant="outline" className="rounded-2xl h-12 px-8 font-bold border-primary/20" onClick={() => setIsEditing(!isEditing)}>
+            {isEditing ? 'Discard Changes' : 'Edit Boutique Profile'}
+          </Button>
+          <Button variant="ghost" className="rounded-2xl h-12 px-8 font-bold text-destructive hover:bg-destructive/10" onClick={() => signOut(auth)}>
+            Secure Sign Out
+          </Button>
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-8">
-        <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto flex gap-1">
-          <TabsTrigger value="overview" className="flex-1 md:flex-none rounded-xl px-8">Overview</TabsTrigger>
-          <TabsTrigger value="orders" className="flex-1 md:flex-none rounded-xl px-8">Orders</TabsTrigger>
-          <TabsTrigger value="wishlist" className="flex-1 md:flex-none rounded-xl px-8">Wishlist</TabsTrigger>
+      <Tabs defaultValue="overview" className="space-y-12">
+        <TabsList className="bg-secondary/50 p-2 rounded-[2rem] h-16 w-full md:w-auto flex gap-2">
+          <TabsTrigger value="overview" className="flex-1 md:flex-none rounded-2xl px-12 text-lg">My Suite</TabsTrigger>
+          <TabsTrigger value="orders" className="flex-1 md:flex-none rounded-2xl px-12 text-lg">Acquisitions</TabsTrigger>
+          <TabsTrigger value="wishlist" className="flex-1 md:flex-none rounded-2xl px-12 text-lg">The Vault</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
-          <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden">
-            <CardHeader className="bg-secondary/20 p-8"><CardTitle className="font-headline text-2xl">Profile Information</CardTitle></CardHeader>
-            <CardContent className="p-8 space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Card className="border-none shadow-sm rounded-[3rem] overflow-hidden">
+            <CardHeader className="bg-secondary/20 p-10">
+              <CardTitle className="font-headline text-3xl">Suite Details</CardTitle>
+              <CardDescription className="text-lg">Update your preferred contact and shipping coordinates.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-10 space-y-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div className="space-y-3">
-                  <Label className="opacity-60 uppercase text-xs font-bold">Full Name</Label>
-                  <Input value={formData.fullName} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none px-4" onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
+                  <Label className="opacity-60 uppercase text-xs font-bold tracking-widest">Full Legal Name</Label>
+                  <Input value={formData.fullName} disabled={!isEditing} className="h-14 rounded-2xl bg-secondary/20 border-none px-6 text-lg" onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
                 </div>
                 <div className="space-y-3">
-                  <Label className="opacity-60 uppercase text-xs font-bold">Phone Number</Label>
-                  <Input value={formData.phone} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none px-4" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                  <Label className="opacity-60 uppercase text-xs font-bold tracking-widest">Private Phone</Label>
+                  <Input value={formData.phone} disabled={!isEditing} className="h-14 rounded-2xl bg-secondary/20 border-none px-6 text-lg" onChange={(e) => setFormData({...formData, phone: e.target.value})} />
                 </div>
                 <div className="md:col-span-2 space-y-3">
-                  <Label className="opacity-60 uppercase text-xs font-bold">Shipping Address</Label>
-                  <Input value={formData.address} disabled={!isEditing} className="h-12 rounded-xl bg-secondary/10 border-none px-4" onChange={(e) => setFormData({...formData, address: e.target.value})} />
+                  <Label className="opacity-60 uppercase text-xs font-bold tracking-widest">Primary Shipping Residence</Label>
+                  <Input value={formData.address} disabled={!isEditing} className="h-14 rounded-2xl bg-secondary/20 border-none px-6 text-lg" onChange={(e) => setFormData({...formData, address: e.target.value})} />
                 </div>
               </div>
-              {isEditing && <Button className="rounded-xl px-12 h-12 shadow-lg" onClick={handleUpdateProfile}>Save Profile Changes</Button>}
+              {isEditing && (
+                <Button className="rounded-2xl px-16 h-14 text-xl shadow-xl hover:scale-105 transition-transform" onClick={handleUpdateProfile}>
+                  Save Updates
+                </Button>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="orders">
-          <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
-            <div className="w-20 h-20 bg-secondary/50 rounded-full flex items-center justify-center mx-auto">
-              <Package className="w-10 h-10 opacity-20" />
+          <Card className="border-none shadow-sm py-32 text-center space-y-8 rounded-[3rem]">
+            <div className="w-24 h-24 bg-secondary/50 rounded-full flex items-center justify-center mx-auto border border-primary/5">
+              <Package className="w-12 h-12 opacity-30 text-primary" />
             </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-headline font-bold">No acquisitions yet</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto">Discover our collection and make your first acquisition.</p>
+            <div className="space-y-3">
+              <h3 className="text-3xl font-headline font-bold">No Acquisitions Found</h3>
+              <p className="text-xl text-muted-foreground max-w-sm mx-auto font-light">Your collection is waiting to be curated. Explore our latest pieces.</p>
             </div>
             <Link href="/products">
-              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Explore Boutique</Button>
+              <Button size="lg" className="rounded-2xl h-14 px-12 text-lg">Explore Boutique</Button>
             </Link>
           </Card>
         </TabsContent>
 
         <TabsContent value="wishlist">
-          <Card className="border-none shadow-sm py-24 text-center space-y-6 rounded-[2rem]">
-            <div className="w-20 h-20 bg-secondary/50 rounded-full flex items-center justify-center mx-auto">
-              <Heart className="w-10 h-10 opacity-20" />
+          <Card className="border-none shadow-sm py-32 text-center space-y-8 rounded-[3rem]">
+            <div className="w-24 h-24 bg-secondary/50 rounded-full flex items-center justify-center mx-auto border border-primary/5">
+              <Heart className="w-12 h-12 opacity-30 text-primary" />
             </div>
-            <div className="space-y-2">
-              <h3 className="text-2xl font-headline font-bold">Your vault is empty</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto">Save the pieces you love for later viewing.</p>
+            <div className="space-y-3">
+              <h3 className="text-3xl font-headline font-bold">Your Vault is Empty</h3>
+              <p className="text-xl text-muted-foreground max-w-sm mx-auto font-light">Reserve the pieces you admire for future acquisition.</p>
             </div>
             <Link href="/products">
-              <Button variant="outline" className="rounded-xl h-11 px-8 border-primary/20">Browse Gems</Button>
+              <Button size="lg" className="rounded-2xl h-14 px-12 text-lg">Browse The Catalog</Button>
             </Link>
           </Card>
         </TabsContent>

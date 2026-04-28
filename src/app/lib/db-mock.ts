@@ -1,9 +1,9 @@
+
 import { Product } from '@/context/cart-context';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export const CATEGORIES = ["Jewelry", "Makeup", "Accessories"];
 
-const getImage = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageUrl || `https://picsum.photos/seed/${id}/600/600`;
+const getSupabaseImage = (path: string) => `https://xwulqssyzctonfhakvrj.supabase.co/storage/v1/object/public/products/${path}`;
 
 export const PRODUCTS: Product[] = [
   // --- JEWELRY (8) ---
@@ -13,7 +13,7 @@ export const PRODUCTS: Product[] = [
     description: 'A breathtaking 18k white gold necklace featuring a 2-carat ethically sourced brilliant-cut diamond.',
     price: 2499.99,
     category: 'Jewelry',
-    imageUrl: getImage('product-necklace'),
+    imageUrl: getSupabaseImage('necklace1.webp'),
     stock: 5,
     rating: 5.0,
     tags: ['luxury', 'diamond', 'gold']
@@ -24,7 +24,7 @@ export const PRODUCTS: Product[] = [
     description: 'Elegant Tahitian black pearls suspended from delicate 14k yellow gold hoops.',
     price: 450.00,
     category: 'Jewelry',
-    imageUrl: getImage('product-earrings'),
+    imageUrl: getSupabaseImage('earrings1.webp'),
     stock: 15,
     rating: 4.9,
     tags: ['pearl', 'classic', 'gold']
@@ -35,7 +35,7 @@ export const PRODUCTS: Product[] = [
     description: 'Handcrafted silver ring featuring a large, polished rose quartz stone.',
     price: 299.00,
     category: 'Jewelry',
-    imageUrl: getImage('product-ring'),
+    imageUrl: getSupabaseImage('ring1.webp'),
     stock: 10,
     rating: 4.6,
     tags: ['silver', 'quartz', 'handmade']
@@ -46,7 +46,7 @@ export const PRODUCTS: Product[] = [
     description: 'A solid 24k gold plated bangle with intricate hand-engraved floral patterns.',
     price: 890.00,
     category: 'Jewelry',
-    imageUrl: getImage('product-bangle'),
+    imageUrl: getSupabaseImage('bangle1.webp'),
     stock: 8,
     rating: 4.9,
     tags: ['gold', 'bangle', 'luxury']
@@ -57,7 +57,7 @@ export const PRODUCTS: Product[] = [
     description: 'Deep blue sapphires set in a flexible platinum tennis chain.',
     price: 1850.00,
     category: 'Jewelry',
-    imageUrl: 'https://picsum.photos/seed/sapphire/600/600',
+    imageUrl: getSupabaseImage('bracelet1.webp'),
     stock: 4,
     rating: 4.8,
     tags: ['sapphire', 'platinum', 'bracelet']
@@ -68,7 +68,7 @@ export const PRODUCTS: Product[] = [
     description: 'A stunning pear-shaped emerald hanging from a delicate gold micro-chain.',
     price: 1200.00,
     category: 'Jewelry',
-    imageUrl: 'https://picsum.photos/seed/emerald/600/600',
+    imageUrl: getSupabaseImage('pendant1.webp'),
     stock: 7,
     rating: 4.7,
     tags: ['emerald', 'pendant', 'gold']
@@ -79,7 +79,7 @@ export const PRODUCTS: Product[] = [
     description: 'Classic 1-carat total weight diamond studs with secure screw-back settings.',
     price: 950.00,
     category: 'Jewelry',
-    imageUrl: 'https://picsum.photos/seed/studs/600/600',
+    imageUrl: getSupabaseImage('earrings2.webp'),
     stock: 25,
     rating: 5.0,
     tags: ['diamond', 'staple', 'gold']
@@ -90,7 +90,7 @@ export const PRODUCTS: Product[] = [
     description: 'Intricate Victorian-style brooch featuring a large amethyst and seed pearls.',
     price: 675.00,
     category: 'Jewelry',
-    imageUrl: 'https://picsum.photos/seed/brooch/600/600',
+    imageUrl: getSupabaseImage('brooch1.webp'),
     stock: 2,
     rating: 4.5,
     tags: ['vintage', 'amethyst', 'pearl']
@@ -103,7 +103,7 @@ export const PRODUCTS: Product[] = [
     description: 'Long-lasting, weightless liquid lipstick with a high-pigment matte finish.',
     price: 32.00,
     category: 'Makeup',
-    imageUrl: getImage('product-lipstick'),
+    imageUrl: getSupabaseImage('makeup1.webp'),
     stock: 120,
     rating: 4.8,
     tags: ['beauty', 'lipstick', 'matte']
@@ -114,7 +114,7 @@ export const PRODUCTS: Product[] = [
     description: 'A light-to-medium coverage foundation that blurs imperfections and gives a natural luminous glow.',
     price: 58.00,
     category: 'Makeup',
-    imageUrl: getImage('product-foundation'),
+    imageUrl: getSupabaseImage('makeup2.webp'),
     stock: 80,
     rating: 4.7,
     tags: ['glow', 'complexion', 'professional']
@@ -125,7 +125,7 @@ export const PRODUCTS: Product[] = [
     description: 'A 12-shade palette featuring deep plums, shimmering golds, and velvet mattes for dramatic looks.',
     price: 65.00,
     category: 'Makeup',
-    imageUrl: getImage('product-palette'),
+    imageUrl: getSupabaseImage('makeup3.webp'),
     stock: 45,
     rating: 4.9,
     tags: ['eyes', 'palette', 'shimmer']
@@ -136,7 +136,7 @@ export const PRODUCTS: Product[] = [
     description: 'Preps the skin for flawless makeup application with a smoothing, pore-blurring effect.',
     price: 42.00,
     category: 'Makeup',
-    imageUrl: 'https://picsum.photos/seed/primer/600/600',
+    imageUrl: getSupabaseImage('makeup4.webp'),
     stock: 60,
     rating: 4.6,
     tags: ['prep', 'smooth', 'complexion']
@@ -147,7 +147,7 @@ export const PRODUCTS: Product[] = [
     description: 'Champagne-toned pressed powder that catches the light for a celestial radiance.',
     price: 38.00,
     category: 'Makeup',
-    imageUrl: 'https://picsum.photos/seed/highlight/600/600',
+    imageUrl: getSupabaseImage('makeup5.webp'),
     stock: 30,
     rating: 4.9,
     tags: ['glow', 'cheeks', 'shimmer']
@@ -158,7 +158,7 @@ export const PRODUCTS: Product[] = [
     description: 'Ultra-fine tip liquid eyeliner for sharp, waterproof wings that last all day.',
     price: 28.00,
     category: 'Makeup',
-    imageUrl: 'https://picsum.photos/seed/liner/600/600',
+    imageUrl: getSupabaseImage('makeup6.webp'),
     stock: 150,
     rating: 4.7,
     tags: ['eyes', 'black', 'waterproof']
@@ -169,7 +169,7 @@ export const PRODUCTS: Product[] = [
     description: 'A buildable cream-to-powder blush that blends seamlessly for a natural flush.',
     price: 34.00,
     category: 'Makeup',
-    imageUrl: 'https://picsum.photos/seed/blush/600/600',
+    imageUrl: getSupabaseImage('makeup7.webp'),
     stock: 55,
     rating: 4.8,
     tags: ['cheeks', 'natural', 'soft']
@@ -180,7 +180,7 @@ export const PRODUCTS: Product[] = [
     description: 'Translucent setting powder that locks in makeup and eliminates unwanted shine.',
     price: 40.00,
     category: 'Makeup',
-    imageUrl: 'https://picsum.photos/seed/powder/600/600',
+    imageUrl: getSupabaseImage('makeup8.webp'),
     stock: 70,
     rating: 4.9,
     tags: ['set', 'matte', 'finish']
@@ -193,7 +193,7 @@ export const PRODUCTS: Product[] = [
     description: 'A classic timepiece with a 24k gold-plated mesh strap and a minimal white dial.',
     price: 1250.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/watch-gold/600/600',
+    imageUrl: getSupabaseImage('watch1.webp'),
     stock: 12,
     rating: 4.9,
     tags: ['watch', 'gold', 'luxury']
@@ -204,7 +204,7 @@ export const PRODUCTS: Product[] = [
     description: 'Supple Italian leather clutch with gold hardware and a detachable chain strap.',
     price: 550.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/bag-clutch/600/600',
+    imageUrl: getSupabaseImage('bag1.webp'),
     stock: 20,
     rating: 4.8,
     tags: ['bag', 'leather', 'evening']
@@ -215,7 +215,7 @@ export const PRODUCTS: Product[] = [
     description: 'Hand-painted 100% mulberry silk scarf featuring a vibrant botanical print.',
     price: 125.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/scarf-silk/600/600',
+    imageUrl: getSupabaseImage('scarf1.webp'),
     stock: 35,
     rating: 4.7,
     tags: ['silk', 'scarf', 'hand-painted']
@@ -226,7 +226,7 @@ export const PRODUCTS: Product[] = [
     description: 'Large everyday tote crafted from premium pebbled leather with a spacious interior.',
     price: 895.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/tote/600/600',
+    imageUrl: getSupabaseImage('bag2.webp'),
     stock: 10,
     rating: 4.9,
     tags: ['bag', 'leather', 'work']
@@ -237,7 +237,7 @@ export const PRODUCTS: Product[] = [
     description: 'Handcrafted sunglasses with polarized gold-tinted lenses and ultra-light frames.',
     price: 320.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/shades/600/600',
+    imageUrl: getSupabaseImage('shades1.webp'),
     stock: 18,
     rating: 4.8,
     tags: ['eyewear', 'sun', 'luxury']
@@ -248,7 +248,7 @@ export const PRODUCTS: Product[] = [
     description: 'A sophisticated ladies watch featuring a genuine diamond-encrusted bezel.',
     price: 2100.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/watch-diamond/600/600',
+    imageUrl: getSupabaseImage('watch2.webp'),
     stock: 5,
     rating: 5.0,
     tags: ['watch', 'diamond', 'status']
@@ -259,7 +259,7 @@ export const PRODUCTS: Product[] = [
     description: 'Minimalist crossbody bag in butter-soft suede with a magnetic clasp.',
     price: 425.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/crossbody/600/600',
+    imageUrl: getSupabaseImage('bag3.webp'),
     stock: 22,
     rating: 4.7,
     tags: ['bag', 'suede', 'casual']
@@ -270,7 +270,7 @@ export const PRODUCTS: Product[] = [
     description: 'Timeless leather belt with a polished gold monogram buckle.',
     price: 195.00,
     category: 'Accessories',
-    imageUrl: 'https://picsum.photos/seed/belt/600/600',
+    imageUrl: getSupabaseImage('belt1.webp'),
     stock: 40,
     rating: 4.6,
     tags: ['belt', 'leather', 'monogram']
