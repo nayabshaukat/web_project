@@ -8,8 +8,22 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // Fix for 'Module not found: Can't resolve @firebase/firestore'
-  transpilePackages: ['firebase', '@firebase/app', '@firebase/auth', '@firebase/firestore', '@firebase/component', '@firebase/util'],
+  // Enhanced transpilation for Firebase 11+ modules to prevent resolution errors
+  transpilePackages: [
+    'firebase', 
+    '@firebase/app', 
+    '@firebase/auth', 
+    '@firebase/firestore', 
+    '@firebase/component', 
+    '@firebase/util', 
+    '@firebase/database', 
+    '@firebase/storage',
+    '@firebase/app-check',
+    '@firebase/installations',
+    '@firebase/messaging',
+    '@firebase/functions',
+    '@firebase/remote-config'
+  ],
   images: {
     remotePatterns: [
       {

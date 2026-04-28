@@ -64,7 +64,7 @@ export default function ProfilePage() {
     );
   }
 
-  // If no user, redirecting back to home which handles the auth gate
+  // Auth gate handled by home page, but direct access to profile without user redirects home
   if (!user) {
     useEffect(() => {
       window.location.href = '/';

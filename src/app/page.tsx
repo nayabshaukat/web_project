@@ -99,7 +99,10 @@ export default function HomePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="p-10 space-y-8">
-            <div className="space-y-6">
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              authMode === 'signin' ? initiateEmailSignIn(auth, email, password) : initiateEmailSignUp(auth, email, password);
+            }} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <div className="relative">
@@ -111,6 +114,7 @@ export default function HomePage() {
                     className="pl-10 h-12 rounded-xl"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    required
                   />
                 </div>
               </div>
@@ -125,16 +129,17 @@ export default function HomePage() {
                     className="pl-10 h-12 rounded-xl"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    required
                   />
                 </div>
               </div>
-            </div>
-            <Button 
-              className="w-full h-14 rounded-2xl text-xl font-headline shadow-lg hover:shadow-xl transition-all"
-              onClick={() => authMode === 'signin' ? initiateEmailSignIn(auth, email, password) : initiateEmailSignUp(auth, email, password)}
-            >
-              {authMode === 'signin' ? 'Enter Boutique' : 'Create Access'}
-            </Button>
+              <Button 
+                type="submit"
+                className="w-full h-14 rounded-2xl text-xl font-headline shadow-lg hover:shadow-xl transition-all"
+              >
+                {authMode === 'signin' ? 'Enter Boutique' : 'Create Access'}
+              </Button>
+            </form>
             <div className="text-center">
               <button 
                 className="text-primary font-bold hover:underline transition-all" 

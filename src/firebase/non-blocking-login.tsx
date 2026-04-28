@@ -1,29 +1,58 @@
+
 'use client';
 import {
-  Auth, // Import Auth type for type hinting
+  Auth,
   signInAnonymously,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
+import { toast } from '@/hooks/use-toast';
 
-/** Initiate anonymous sign-in (non-blocking). */
+/** Initiate anonymous sign-in (non-blocking) with error feedback. */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
-  // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
-  signInAnonymously(authInstance);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+  signInAnonymously(authInstance).catch((error) => {
+    toast({
+      variant: "destructive",
+      title: "Anonymous Access Error",
+      description: error.message,
+    });
+  });
 }
 
-/** Initiate email/password sign-up (non-blocking). */
+/** Initiate email/password sign-up (non-blocking) with error feedback. */
 export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
-  // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+  if (!email || !password) {
+    toast({
+      variant: "destructive",
+      title: "Missing Information",
+      description: "Please provide both an email and a password to create your account.",
+    });
+    return;
+  }
+  createUserWithEmailAndPassword(authInstance, email, password).catch((error) => {
+    toast({
+      variant: "destructive",
+      title: "Sign Up Failed",
+      description: error.message,
+    });
+  });
 }
 
-/** Initiate email/password sign-in (non-blocking). */
+/** Initiate email/password sign-in (non-blocking) with error feedback. */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
-  // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+  if (!email || !password) {
+    toast({
+      variant: "destructive",
+      title: "Missing Information",
+      description: "Please enter your credentials to enter the boutique.",
+    });
+    return;
+  }
+  signInWithEmailAndPassword(authInstance, email, password).catch((error) => {
+    toast({
+      variant: "destructive",
+      title: "Access Denied",
+      description: error.message,
+    });
+  });
 }
