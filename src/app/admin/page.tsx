@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
   Plus, 
@@ -10,7 +10,10 @@ import {
   Edit,
   RefreshCw,
   Sparkles,
-  Image as ImageIcon
+  Image as ImageIcon,
+  LayoutDashboard,
+  Settings,
+  Palette
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,7 +36,17 @@ export default function AdminDashboard() {
   const db = useFirestore();
   const { user, isUserLoading } = useUser();
 
-  // Check if user is an admin
+  // Hero Image State
+  const [heroUrlInput, setHeroUrlInput] = useState('');
+  const configRef = useMemoFirebase(() => doc(db, 'siteConfig', 'hero'), [db]);
+  const { data: configData } = useDoc(configRef);
+
+  useEffect(() => {
+    if (configData?.heroImageUrl) {
+      setHeroUrlInput(configData.heroImageUrl);
+    }
+  }, [configData]);
+
   const adminRef = useMemoFirebase(() => user ? doc(db, 'admins', user.uid) : null, [db, user]);
   const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
 
@@ -82,7 +95,17 @@ export default function AdminDashboard() {
     setDocumentNonBlocking(docRef, editingProduct, { merge: true });
     setIsEditDialogOpen(false);
     setEditingProduct(null);
-    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated with your correct image.` });
+    toast({ title: "Product Updated", description: `${editingProduct.name} has been updated.` });
+  };
+
+  const handleUpdateHero = () => {
+    if (!configRef) return;
+    setDocumentNonBlocking(configRef, {
+      id: 'hero',
+      heroImageUrl: heroUrlInput,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    toast({ title: "Branding Updated", description: "The Home Page banner has been updated." });
   };
 
   const handleSeedData = () => {
@@ -109,51 +132,79 @@ export default function AdminDashboard() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-1">
           <h1 className="text-4xl font-headline font-bold text-primary">Lumina Command Center</h1>
-          <p className="text-muted-foreground">Manage your jewelry and beauty collections.</p>
+          <p className="text-muted-foreground">Manage your jewelry, beauty, and boutique visuals.</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           <Button variant="outline" size="lg" className="flex-1 md:flex-none gap-2 rounded-xl border-primary/20" onClick={handleSeedData}>
-            <RefreshCw className="w-4 h-4" /> Sync Missing Items
+            <RefreshCw className="w-4 h-4" /> Sync Catalog
           </Button>
         </div>
       </div>
 
-      <Tabs defaultValue="products" className="space-y-8" onValueChange={setActiveTab}>
-        <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-2 md:flex gap-1">
-          <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Overview
+      <Tabs defaultValue="inventory" className="space-y-8" onValueChange={setActiveTab}>
+        <TabsList className="bg-secondary/50 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-3 md:flex gap-1">
+          <TabsTrigger value="inventory" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2">
+            <Package className="w-4 h-4" /> Inventory
           </TabsTrigger>
-          <TabsTrigger value="products" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Inventory
+          <TabsTrigger value="branding" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2">
+            <Palette className="w-4 h-4" /> Branding
+          </TabsTrigger>
+          <TabsTrigger value="overview" className="rounded-xl px-8 data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2">
+            <LayoutDashboard className="w-4 h-4" /> Stats
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="border-none shadow-sm rounded-2xl">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Stock Value</CardTitle>
-                <Package className="w-4 h-4 text-accent" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold font-headline">${(productList?.reduce((acc, p) => acc + (p.price * (p.stock || 0)), 0) || 0).toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground mt-1">{productList?.length || 0} items in catalog</p>
-              </CardContent>
-            </Card>
-          </div>
+        <TabsContent value="branding" className="space-y-8">
+          <Card className="border-none shadow-sm rounded-2xl">
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl">Site Branding</CardTitle>
+              <CardDescription>Update your Home Page banner and core visuals.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="hero-url">Home Hero Image (Supabase URL)</Label>
+                  <div className="flex gap-2">
+                    <Input 
+                      id="hero-url" 
+                      value={heroUrlInput} 
+                      onChange={(e) => setHeroUrlInput(e.target.value)}
+                      placeholder="https://..."
+                      className="rounded-xl"
+                    />
+                    <Button onClick={handleUpdateHero} className="rounded-xl px-8">Save Hero</Button>
+                  </div>
+                </div>
+                
+                <div className="bg-secondary/20 p-6 rounded-2xl space-y-4">
+                  <p className="text-sm font-medium">Hero Banner Preview</p>
+                  <div className="relative w-full h-[300px] rounded-xl overflow-hidden border bg-background flex items-center justify-center">
+                    {heroUrlInput ? (
+                      <img src={heroUrlInput} alt="Hero Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="text-center space-y-2">
+                        <ImageIcon className="w-12 h-12 mx-auto text-muted-foreground" />
+                        <p className="text-xs text-muted-foreground">No image set. Using placeholder.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
-        <TabsContent value="products" className="space-y-6">
+        <TabsContent value="inventory" className="space-y-6">
           <Card className="border-none shadow-sm rounded-2xl">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <CardTitle className="font-headline text-2xl">Product Inventory</CardTitle>
-                <CardDescription>Paste your correct Supabase URLs to update boutique visuals.</CardDescription>
+                <CardDescription>Edit products or update their Supabase images.</CardDescription>
               </div>
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input 
-                  placeholder="Search items..." 
+                  placeholder="Search catalog..." 
                   className="pl-10 rounded-xl"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -164,7 +215,7 @@ export default function AdminDashboard() {
               {isProductsLoading ? (
                 <div className="py-20 text-center flex flex-col items-center gap-4">
                   <Sparkles className="w-8 h-8 animate-spin text-accent" />
-                  <p>Loading luxury inventory...</p>
+                  <p>Loading catalog...</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -208,13 +259,23 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="overview">
+           <Card className="border-none shadow-sm rounded-2xl">
+              <CardHeader><CardTitle className="text-sm font-medium">Inventory Overview</CardTitle></CardHeader>
+              <CardContent>
+                <div className="text-4xl font-bold font-headline">${(productList?.reduce((acc, p) => acc + (p.price * (p.stock || 0)), 0) || 0).toLocaleString()}</div>
+                <p className="text-muted-foreground text-sm mt-1">Total market value of current catalog</p>
+              </CardContent>
+           </Card>
+        </TabsContent>
       </Tabs>
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[500px] rounded-[2rem]">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-headline">Edit Product Details</DialogTitle>
-            <DialogDescription>Update info or paste your Supabase image URL below.</DialogDescription>
+            <DialogTitle className="text-2xl font-headline">Edit Product</DialogTitle>
+            <DialogDescription>Update info or paste your Supabase image URL.</DialogDescription>
           </DialogHeader>
           {editingProduct && (
             <div className="grid gap-6 py-4">
@@ -237,25 +298,19 @@ export default function AdminDashboard() {
                   className="rounded-xl"
                 />
               </div>
-              <div className="flex flex-col gap-3">
-                <Label>Live Preview</Label>
-                <div className="flex gap-4 items-center bg-secondary/20 p-4 rounded-2xl">
-                  <div className="w-24 h-24 rounded-xl overflow-hidden border bg-background flex-shrink-0 flex items-center justify-center">
-                    {editingProduct.imageUrl ? (
-                      <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
-                    ) : (
-                      <ImageIcon className="w-8 h-8 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">Image Preview</p>
-                    <p className="text-xs text-muted-foreground italic">Check if your Supabase URL displays correctly here.</p>
-                  </div>
+              <div className="bg-secondary/20 p-4 rounded-2xl flex gap-4 items-center">
+                <div className="w-20 h-20 rounded-xl overflow-hidden border bg-background flex-shrink-0 flex items-center justify-center">
+                  {editingProduct.imageUrl ? (
+                    <img src={editingProduct.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                  )}
                 </div>
+                <p className="text-xs text-muted-foreground italic">Check if your Supabase URL displays correctly here.</p>
               </div>
             </div>
           )}
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button variant="ghost" className="rounded-xl" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
             <Button className="rounded-xl px-8" onClick={handleUpdateProduct}>Save Changes</Button>
           </DialogFooter>

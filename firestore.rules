@@ -2,62 +2,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
-    // --- HELPER FUNCTIONS ---
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description User-specific data.
-     * Grants the owner full access to their own document and all sub-collections.
-     */
-    match /users/{userId} {
+    match /users/{userId}/{document=**} {
       allow read, write: if isOwner(userId) || isAdmin();
-      
-      match /{allPaths=**} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
-    }
-
-    /**
-     * @description Publicly accessible catalog data.
-     */
-    match /categories/{categoryId} {
-      allow read: if true;
-      allow write: if isAdmin();
     }
 
     match /products/{productId} {
       allow read: if true;
       allow write: if isAdmin();
-
-      match /reviews/{reviewId} {
-        allow read: if true;
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      }
     }
 
-    match /coupons/{couponId} {
+    match /siteConfig/{configId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    /**
-     * @description Administrator registry.
-     */
     match /admins/{adminId} {
       allow read: if isSignedIn();
       allow write: if isSignedIn() && (request.auth.uid == adminId || isAdmin());

@@ -8,8 +8,8 @@ import { ArrowRight, Sparkles, Star, ShieldCheck, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/product-card';
 import { aiProductRecommendations } from '@/ai/flows/ai-product-recommendations-flow';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 import { Product } from '@/context/cart-context';
 import { PRODUCTS } from '@/app/lib/db-mock';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -17,24 +17,22 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 export default function HomePage() {
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const db = useFirestore();
+
+  // Site Configuration (Hero Image)
+  const configRef = useMemoFirebase(() => doc(db, 'siteConfig', 'hero'), [db]);
+  const { data: configData } = useDoc(configRef);
+
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: dbProducts, isLoading } = useCollection<Product>(productsRef);
 
-  /**
-   * IMPORTANT: We merge the Firestore data into the catalog.
-   * If you've edited an image URL in the Admin panel, it is saved in Firestore (dbProducts).
-   * This logic ensures the database value ALWAYS overrides the mock default.
-   */
   const allProducts = useMemo(() => {
     const merged = [...PRODUCTS];
     if (dbProducts && dbProducts.length > 0) {
       dbProducts.forEach(dbP => {
         const index = merged.findIndex(p => p.id === dbP.id);
         if (index !== -1) {
-          // Priority to Firestore fields (where your correct Supabase URLs live)
           merged[index] = { ...merged[index], ...dbP };
         } else {
-          // If it's a completely new product from admin, add it
           merged.push(dbP);
         }
       });
@@ -66,6 +64,12 @@ export default function HomePage() {
     return found?.imageUrl || fallback;
   };
 
+  const heroImage = useMemo(() => {
+    // Priority: Firestore Config > Placeholder File > Hardcoded Fallback
+    if (configData?.heroImageUrl) return configData.heroImageUrl;
+    return getPlaceholder('hero-jewelry', 'https://picsum.photos/seed/jewelry-hero/1200/600');
+  }, [configData]);
+
   if (isLoading && (!dbProducts || dbProducts.length === 0)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -81,14 +85,14 @@ export default function HomePage() {
     <div className="space-y-24 pb-24">
       {/* Hero Section */}
       <section className="relative h-[700px] flex items-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 z-0 bg-secondary/20">
           <Image
-            src={getPlaceholder('hero-jewelry', 'https://picsum.photos/seed/jewelry-hero/1200/600')}
+            src={heroImage}
             alt="Hero background"
             fill
-            className="object-cover brightness-[0.7]"
+            className="object-cover brightness-[0.7] transition-opacity duration-1000"
             priority
-            data-ai-hint="luxury jewelry"
+            data-ai-hint="luxury banner"
           />
         </div>
         <div className="container mx-auto px-4 relative z-10 text-white space-y-8">
@@ -104,7 +108,7 @@ export default function HomePage() {
           </p>
           <div className="flex flex-wrap gap-4 pt-4">
             <Link href="/products">
-              <Button size="lg" className="h-16 px-10 rounded-full gap-3 text-lg bg-accent hover:bg-accent/90 text-white border-none shadow-xl">
+              <Button size="lg" className="h-16 px-10 rounded-full gap-3 text-lg bg-accent hover:bg-accent/90 text-white border-none shadow-xl transition-all hover:scale-105 active:scale-95">
                 Explore Collection <ArrowRight className="w-5 h-5" />
               </Button>
             </Link>
@@ -114,7 +118,7 @@ export default function HomePage() {
 
       {/* AI Smart Picks */}
       <section className="container mx-auto px-4 space-y-12">
-        <div className="flex items-end justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-accent font-bold uppercase tracking-[0.2em] text-xs">
               <Sparkles className="w-4 h-4" />
@@ -122,8 +126,8 @@ export default function HomePage() {
             </div>
             <h2 className="text-4xl md:text-5xl font-headline font-bold">Recommended for You</h2>
           </div>
-          <Link href="/products" className="text-primary hover:underline flex items-center gap-2 font-semibold">
-            View All Products <ArrowRight className="w-4 h-4" />
+          <Link href="/products" className="text-primary hover:underline flex items-center gap-2 font-semibold group">
+            View All Products <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
